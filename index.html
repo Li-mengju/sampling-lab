@@ -1,0 +1,1990 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' blob:; frame-src 'none'; object-src 'none'; img-src data: blob:; media-src data: blob:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<title>抽样实验室 · 声音、图像与手势</title><meta name="description" content="用麦克风、相机和手指做三个真实的抽样实验，听见和看见混叠。所有数据都在本机处理。"><meta name="theme-color" content="#ffffff"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2229%22%20height%3D%2229%22%20viewBox%3D%220%200%2029%2028%22%20fill%3D%22none%22%20stroke%3D%22%230071e3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222.7%22%3E%3Cpath%20d%3D%22M2%2012v4m5-9v14M12%203v22m5-17v12m5-15v18m5-11v4%22%2F%3E%3C%2Fsvg%3E">
+<style>
+:root{
+  --ink:#1d1d1f;--blue:#0071e3;--muted:#65656a;--line:#e0e2e7;--pale:#f5f5f7;--accent:#007965;--red:#c64f1b;
+  font:16px/1.55 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  color:var(--ink);background:white;color-scheme:light;font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,figure,h1,h2,h3,p{margin:0}
+body{min-height:100vh}
+button,input,select,textarea{font:inherit;max-width:100%}
+button,select{padding:.47rem .94rem;border:1px solid #a8b9cb;border-radius:6px;background:#fff;color:#1b446e;font-weight:600;cursor:pointer;line-height:1.4;min-height:39px}
+input,select{accent-color:var(--blue)}
+button:hover:not(:disabled),select:hover{border-color:var(--blue);background:#f3f7fd}
+button.primary{color:white;background:var(--blue);border-color:var(--blue)}
+button.primary:hover:not(:disabled){background:#133f6e}
+button:disabled,select:disabled{opacity:.58;cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid #d4902c;outline-offset:3px}
+button:active:not(:disabled){transform:translateY(1px)}
+.lab h2,.lab .question{font-size:clamp(1.3rem,2.1vw,1.68rem);line-height:1.35;color:var(--ink);margin:0;font-weight:700}
+.lab h3{font-size:1.07rem}
+.lab p{overflow-wrap:anywhere}
+.lab .lead{color:var(--muted);margin:.4rem 0 .9rem;font-size:1.04rem}
+.toolbar,.controls{display:flex;flex-wrap:wrap;align-items:center;gap:.58rem;margin:.8rem 0}
+.status{color:var(--muted);margin:.42rem 0;line-height:1.5}
+.findings,.result{padding:.65rem 1rem;background:#edf4fc;color:#1e436d;border-left:3px solid var(--blue);font-weight:600;margin:.8rem 0 .55rem;line-height:1.58}
+.minor,.details{font-size:.9rem;color:var(--muted);line-height:1.58;margin:.35rem 0}
+.viz{margin:.6rem 0}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr));gap:1.1rem}
+.media-grid>*{min-width:0}
+details{margin:.8rem 0}
+summary{font-weight:600;color:var(--blue);cursor:pointer}
+.lab details[open]>summary{margin-bottom:.5rem}
+.lab img,.lab svg,.lab canvas,.lab video{max-width:100%}
+#helpbar{border-top:1px solid var(--line);padding:1rem 0;display:flex;gap:1rem;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+#helpbar button{border:none;background:none;text-decoration:underline;text-underline-offset:.23em;font-size:.9rem;font-weight:500;padding:0;min-height:25px}
+#helpbar button:hover{background:#edf3fa}
+#helpbar .links{display:flex;gap:1.3rem}
+dialog{width:min(650px,94vw);border:1px solid var(--line);border-radius:9px;padding:1.55rem;color:var(--ink);max-height:90dvh}
+dialog::backdrop{background:#0c1d35a8}
+dialog h2{font-size:1.4rem;margin-bottom:.8rem}
+dialog p{margin:.5rem 0 .75rem}
+dialog ol{padding-left:1.3rem}
+dialog li{margin:.5rem 0}
+dialog form{display:flex;justify-content:flex-end;gap:.7rem;margin-top:1.25rem}
+#sheet{width:min(1000px,94vw)}
+#stripes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.7rem;margin:1.5rem 0 2rem}
+#stripes canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
+#stripes figcaption{font:500 14px/1.6 Arial;text-align:left;margin-top:5px;color:#202833}
+#print-note{font-size:.94rem}
+#warning{margin:1rem auto;color:#934228;background:#fff6ec;padding:.65rem 1rem;border-left:3px solid #c64f1b}
+/* Responsive presentation and experiment workbench */
+:root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",Arial,sans-serif;--blue:#006dda;--soft:#f5f5f7;--deep:#1d1d1f;--rule:#e2e3e7;--gutter:clamp(20px,5.3vw,80px);--content:min(1120px,100% - var(--gutter)*2);--bar:66px;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;overflow-x:clip;container-type:inline-size}
+.strip{width:var(--content);margin-inline:auto}
+#banner{z-index:5;background:#ffffffef;border-bottom:1px solid #e9e9ed}
+.mast,.mast h1,.tools,.tools button,#nav [role=tablist],.links,.foot,.foot p,.foot button,.hint,.hint button,.actions button{display:flex;align-items:center}
+.mast{display:grid;grid-template-columns:1fr auto 1fr;gap:12px}
+.mast h1{gap:9px;font-size:21px;letter-spacing:-.04em;font-weight:700;white-space:nowrap}
+.mast h1 svg{color:#141416}
+#nav [role=tablist]{gap:clamp(20px,3vw,50px)}
+button,select,.lab select{border-radius:30px;font-weight:500;line-height:1.35;font-size:15px;background:var(--soft);border:0;color:var(--deep);min-height:40px;padding:.58em 1.17em}
+button:hover:not(:disabled){background:#e8e9ec;color:#000}
+button:active:not(:disabled){transform:none}
+button.primary,button[aria-pressed=true]{background:#0071e3;color:white}
+button.primary:hover:not(:disabled),button[aria-pressed=true]:hover:not(:disabled){background:#0065cc;color:#fff}
+#nav button,.tools button,.foot button,.hint button{background:none;min-height:0;padding:0;color:#49494d;font-size:14px;font-weight:500;line-height:1.4;border-radius:0;white-space:nowrap}
+#nav button{position:relative;height:var(--bar);font-size:15px}
+#nav button[aria-selected=true]{font-weight:600;color:var(--blue)}
+#nav button[aria-selected=true]:after{content:"";position:absolute;bottom:-1px;height:2px;background:var(--blue);left:0;right:0}
+#nav button:hover,.tools button:hover,.foot button:hover,.hint button:hover{color:var(--blue)}
+.tools{margin-left:auto;gap:21px;justify-self:end}
+.tools button{gap:7px;min-height:40px}
+#fullscreen{width:30px;justify-content:center}
+main{flex:1}
+.lab{padding:0 0 28px}
+.intro{text-align:center;padding:clamp(30px,5vh,64px) 0 22px}
+.label{font-size:16px;font-weight:600;color:var(--blue);line-height:1.4;letter-spacing:.035em}
+.lab .intro h2{letter-spacing:-.055em;font-size:clamp(33px,3.4vw,48px);line-height:1.18;color:#171719;font-weight:700;margin:11px 0 12px;text-wrap:balance}
+.lab .intro .lead{font-size:clamp(16px,1.35vw,18px);margin:auto;color:#646469;line-height:1.65;max-width:46em;text-wrap:balance}
+body .lab .actions{justify-content:center;gap:12px;margin:0 0 15px}
+.actions button{gap:6px;justify-content:center}
+.actions button[data-ph=open]:before{content:'';display:inline-block;width:20px;height:20px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8'%3E%3Cpath d='M3 6h4l2-3h6l2 3h4a1.6 1.6 0 0 1 1.6 1.6V19a1.6 1.6 0 0 1-1.6 1.6H3A1.6 1.6 0 0 1 1.4 19V7.6A1.6 1.6 0 0 1 3 6Z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E") center/contain no-repeat}
+:is(.miclab[data-stage=ready],#photo:not([data-stage=opening],[data-stage=loaded])) .hero{padding:clamp(48px,8.3vh,112px) 0 0}
+:is(.miclab[data-stage=ready],#photo:not([data-stage=opening],[data-stage=loaded])) .hero h2{font-size:clamp(47px,5.4vw,80px);letter-spacing:-.058em;margin:16px auto 18px;color:#151517}
+:is(.miclab[data-stage=ready],#photo:not([data-stage=opening],[data-stage=loaded])) .lead{font-size:clamp(17px,1.5vw,21px);line-height:1.6}
+:is(.miclab[data-stage=ready],#photo:not([data-stage=opening],[data-stage=loaded])) .actions{gap:28px;margin:28px auto 0}
+:is(.miclab[data-stage=ready],#photo:not([data-stage=opening],[data-stage=loaded])) .actions button{min-height:49px;font-size:17px;gap:8px;padding-inline:24px}
+:is(.miclab[data-stage=ready],#photo:not([data-stage=opening],[data-stage=loaded])) .actions button:not(.primary){background:none;color:var(--blue);gap:3px;padding:0}
+.actions button:not(.primary):hover,.hint button:hover,.foot button:hover{text-decoration:underline;text-underline-offset:4px}
+.actions button:not(.primary) svg{display:none}
+:is(.miclab[data-stage=ready],#photo:not([data-stage=opening],[data-stage=loaded])) .actions button:not(.primary) svg{display:block}
+#audio .miclab[data-stage=ready] [data-mic=wave]{display:none}
+#audio .miclab:not(.is-ready) [data-mic=wave]{height:clamp(140px,25vh,300px);background:white}
+#photo .ph-preview{border-radius:18px}
+#photo .ph-frame{text-align:center}
+#photo .ph-source{background:var(--soft);padding:16px;border-radius:20px;margin:18px 0}
+#photo .ph-view,#photo .ph-map,.lab .mic-chart{border-radius:14px}
+#photo .ph-options select,#theory select,#audio select{border-radius:12px;border-color:#dcdce1;min-height:38px;font-size:15px;color:var(--ink);font-family:inherit}
+.lab .status{font-size:15px;text-align:center;margin:12px auto}
+.lab .status:empty{display:none}
+:is(#audio .is-ready,#photo[data-stage=loaded]) .intro{padding:22px 0 15px}
+:is(#audio .is-ready,#photo[data-stage=loaded]) .intro h2{font-size:32px;margin:6px auto}
+:is(#audio .is-ready,#photo[data-stage=loaded]) .intro .lead{display:none}
+.cover{margin:20px auto clamp(38px,6.4vh,86px)}
+.lab .cover .art{display:block;position:relative;width:min(100vw,1740px);max-width:none;left:50%;transform:translateX(-50%);height:clamp(220px,min(37vh,27vw),420px);pointer-events:none}
+.hint{justify-content:center;color:var(--muted);font-size:14px;line-height:22px;gap:10px;margin-top:7px}
+.hint button{color:var(--blue)}
+.hint span{color:#96969b}
+.lab .findings,.lab .result{background:var(--soft);padding:17px 20px;border-radius:16px;font-weight:500;border:0;color:var(--ink);margin:16px 0 10px}
+.lab .minor,.lab .details,.lab .mic-model{color:var(--muted)}
+.lab .mic-plot{padding:15px 18px 10px}
+.lab .mic-save{margin:14px 0 24px}
+.lab .mic-model p,.lab .motion-tips p,.lab details p{margin:10px 0;line-height:1.85;font-size:16px;color:#58585e}
+body .lab :is(.miclab,.photo-lab,.motion-exp,.sampling-animation)>details{margin:0 auto;padding:0 2px;border-top:1px solid var(--rule);font-size:16px}
+body .lab summary{font-weight:550;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 0;font-size:15px;line-height:1.6}
+body .lab summary:after{content:"+";color:#75757b;font-weight:300;font-size:25px;line-height:1;font-family:Arial}
+body .lab details[open]>summary:after{content:"−"}
+body .lab summary::-webkit-details-marker{display:none}
+body .lab summary:hover{color:var(--blue)}
+body .lab :is(.miclab,.photo-lab,.motion-exp,.sampling-animation)>details>summary{font-size:18px;padding:21px 0;letter-spacing:-.018em}
+body .lab :is(.miclab,.photo-lab,.motion-exp,.sampling-animation)>details[open]{padding-bottom:20px}
+.lab .motion-grid,.lab .motion-options,.lab .motion-actions,.lab .motion-compare{margin:16px 0}
+body .lab .motion-pad{background:linear-gradient(165deg,#198afd,#055ccf);border:0;border-radius:19px;color:#fff}
+body .lab .motion-pad:hover{background:#066cda;color:#fff}
+body .lab .motion-pad.is-live{background:#edf6ff;color:var(--ink)}
+body .lab .motion-chart{border:1px solid var(--rule);border-radius:17px}
+body .lab .motion-rates button{font-size:14px}
+body .lab .motion-compare span{border-radius:12px;padding:12px 4px}
+#theory .sampling-grid{gap:17px;margin:18px 0}
+#theory .sampling-controls,#theory .sampling-legend{justify-content:center;gap:14px}
+#theory .sampling-controls{margin:0 auto 18px}
+#theory .sampling-figure{background:white;border:1px solid var(--rule);border-radius:20px;padding:18px}
+#theory .sampling-figure figcaption{font-size:18px}
+#theory .sampling-readout{background:#f7f7fa;padding:10px;border-radius:10px}
+#theory .sampling-figure details{font-size:14px}
+#theory .sampling-figure summary{padding:8px 0}
+dialog{border:0;border-radius:24px;padding:30px;line-height:1.7;box-shadow:0 22px 100px #1112}
+dialog::backdrop{background:#14141a66;backdrop-filter:blur(9px)}
+#guide li{margin-bottom:13px}
+#guide h2,.lab dialog h2{font-size:25px;letter-spacing:-.04em}
+#guide b{font-weight:650;color:var(--blue)}
+body #helpbar{padding:0;background:var(--soft);border:0;margin-top:auto;display:block;color:var(--muted)}
+.foot{justify-content:space-between;gap:16px;min-height:83px;font-size:13px;flex-wrap:wrap;padding:19px 0}
+.foot p,.foot button{gap:6px}
+#helpbar .links{gap:22px}
+body #helpbar button{color:#56565c;font-size:13px;text-decoration:none}
+body #helpbar button:hover{background:none;color:var(--blue);text-decoration:underline}
+@media(min-width:761px) and (max-height:790px){
+  :root{--bar:58px}
+  body .lab :is(.miclab[data-stage=ready],.photo-lab:has(.cover:not([hidden]))) .intro{padding-top:5.5vh}
+  .lab .cover{margin-top:12px;margin-bottom:4vh}
+  .lab .cover .art{height:34vh}
+  .intro{padding-top:24px}
+  .foot{min-height:68px}
+}
+@media(max-width:940px){
+  :root{--gutter:24px}
+  .mast h1{font-size:18px;gap:6px}
+  .mast h1 svg{width:24px}
+  #nav [role=tablist]{gap:20px}
+  .tools{gap:12px}
+  .tools button{font-size:13px}
+  #nav button{font-size:14px}
+  .foot{justify-content:center}
+}
+@media(max-width:760px){
+  :root{--gutter:clamp(16px,5vw,32px)}
+  .mast{grid-template-columns:1fr auto;gap:0}
+  .mast h1{height:52px;font-size:18px}
+  #nav{grid-area:2/1/3/3}
+  #nav [role=tablist]{justify-content:space-between;gap:0}
+  #nav button{height:43px;font-size:14px}
+  .tools{grid-area:1/2/2/3}
+  .intro{padding:30px 0 14px}
+  .label{font-size:14px}
+  .lab .intro h2{font-size:clamp(24px,6vw,34px);margin:10px auto 13px}
+  .lab .intro .lead{font-size:15px;max-width:29em}
+  :is(.miclab[data-stage=ready],#photo:not([data-stage=opening],[data-stage=loaded])) .intro.hero{padding-top:clamp(42px,7.5vh,75px)}
+  :is(.miclab[data-stage=ready],#photo:not([data-stage=opening],[data-stage=loaded])) .intro.hero h2{font-size:clamp(31px,9.25vw,54px);margin:13px auto 17px}
+  #photo:not([data-stage=opening],[data-stage=loaded]) .intro.hero h2{font-size:clamp(27px,8.35vw,48px)}
+  :is(.miclab[data-stage=ready],#photo:not([data-stage=opening],[data-stage=loaded])) .intro.hero .lead{max-width:21em;font-size:16px}
+  :is(.miclab[data-stage=ready],#photo:not([data-stage=opening],[data-stage=loaded])) .actions{margin-top:23px;gap:22px}
+  :is(.miclab[data-stage=ready],#photo:not([data-stage=opening],[data-stage=loaded])) .actions button{font-size:16px;min-height:46px;padding-inline:18px}
+  .lab .cover .art{height:clamp(160px,min(28vh,52vw),270px)}
+  .cover{margin:26px auto 36px}
+  .hint,.hint button{font-size:13px}
+  .hint{margin:12px 0 0;gap:6px}
+  .lab button{padding:9px 13px;font-size:14px}
+  body .lab .actions{gap:8px}
+  .lab .minor,.lab .mic-model p,.lab .motion-tips p,.lab details p,.lab .findings,.lab .result,.lab .status{font-size:14px}
+  body .lab :is(.miclab,.photo-lab,.motion-exp,.sampling-animation)>details>summary{font-size:15px;padding:18px 0;gap:5px}
+  .lab .mic-plot{padding:12px 9px}
+  #photo .ph-source{padding:12px}
+  .lab{padding-bottom:15px}
+  body .lab .motion-rates button{font-size:13px;padding-inline:0}
+  body .lab .motion-actions button{font-size:13px;padding:8px 9px}
+  body .lab .motion-compare strong{font-size:14px}
+  .lab .motion-options,.lab .motion-actions{margin:10px 0}
+  #theory .sampling-controls,#theory .sampling-legend{gap:8px 10px;font-size:14px}
+  #theory .sampling-figure{padding:12px}
+  #theory .sampling-readout,#theory .sampling-figure details{font-size:12px}
+  .foot{padding:22px 0 26px;gap:9px}
+  #helpbar .links{gap:16px;flex-wrap:wrap;justify-content:center}
+  body #helpbar button,.foot p{font-size:12px}
+  dialog{padding:20px;font-size:15px}
+  #guide h2,.lab dialog h2{font-size:21px}
+  .lab .blind .poll-count{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #stripes{gap:12px}
+}
+@media(max-width:350px){#nav button{font-size:13px}.tools{gap:6px}.tools button{font-size:12px}.mast h1{font-size:16px}.mast h1 svg{width:21px}.lab .hint{font-size:12px}}
+@supports(width:100cqw){.lab .cover .art{width:min(100cqw,1740px)}}
+.mast h1{letter-spacing:-.02em}
+body .lab .intro h2,body .lab .intro.hero h2,body #photo .intro.hero h2{letter-spacing:-.018em}
+body .lab .miclab>details>summary{color:var(--ink)}
+body .lab .miclab>details>summary:hover{color:var(--blue)}
+.narrow{display:none}
+@media(max-width:760px){.narrow{display:block}.lab .intro .lead{max-width:none}#photo:not([data-stage=opening],[data-stage=loaded]) .intro.hero .lead{max-width:none}}
+@media(max-width:375px){body .lab .intro.hero p.lead{font-size:15px!important}.lab .intro .lead{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media print{
+  @page{size:A4 portrait;margin:13mm}
+  body>*:not(#sheet){display:none!important}
+  #sheet[open]{border:0;position:static;margin:0;padding:0;max-height:none;overflow:visible;width:100%}
+  #sheet form,#sheet #print-note{display:none}#sheet::backdrop{background:#fff}#sheet h2{margin-bottom:7mm}
+  #stripes{display:grid;grid-template-columns:1fr;gap:5mm;margin:0}
+  #stripes canvas{width:100%;height:48mm}
+  #stripes figcaption{font-size:10pt}
+}
+</style></head>
+<body>
+<header id="banner"><div class="strip mast"><h1><svg aria-hidden="true" width="29" height="29" viewBox="0 0 29 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M2 12v4m5-9v14M12 3v22m5-17v12m5-15v18m5-11v4"/></svg>抽样实验室</h1><nav id="nav"><div role="tablist" aria-label="实验选择"><button aria-selected="true" id="tab-audio" role="tab" aria-controls="audio">声音采样</button><button aria-selected="false" id="tab-photo" role="tab" aria-controls="photo">图像采样</button><button aria-selected="false" id="tab-motion" role="tab" aria-controls="motion">手势采样</button><button aria-selected="false" id="tab-theory" role="tab" aria-controls="theory">抽样原理</button></div></nav><div class="tools"><button id="help"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14"/></svg>课堂指南</button><button id="fullscreen" title="全屏演示" aria-label="全屏演示"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5"/></svg></button></div></div></header>
+<noscript><p class="strip">请用支持 JavaScript 的 Chrome 或 Edge 浏览器打开。</p></noscript>
+<p class="strip" id="warning" role="alert" hidden>此窗口无法直接请求麦克风或相机。请用 Chrome 或 Edge 打开本地 HTML，或导入已有录音和照片。</p>
+<main class="strip">
+<section class="lab" role="tabpanel" aria-labelledby="tab-audio" id="audio" hidden></section>
+<section class="lab" role="tabpanel" aria-labelledby="tab-photo" id="photo" hidden></section>
+<section class="lab" role="tabpanel" aria-labelledby="tab-motion" id="motion" hidden></section>
+<section class="lab" role="tabpanel" aria-labelledby="tab-theory" id="theory" hidden></section>
+</main>
+<footer id="helpbar"><div class="strip foot"><p><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><rect x="5" y="10" width="14" height="11" rx="2.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>实验数据仅在本机处理，刷新后清空。</p><div class="links"><button id="offline"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>下载离线版</button><button id="target">实验条纹纸</button><button id="resetAll">清空数据</button></div></div></footer>
+<dialog id="guide"><h2>课堂指南</h2>
+<ol><li><b>现场录音</b>　让同学先拉长“嘶”音，再说“四是四，十是十”。比较两种降采样结果。哪一路的齿音变化最明显？换一个人，用“啊”再试一次。</li>
+<li><b>拍照取样</b>　对准格子纸、细条纹衣物或百叶窗拍一张照片。在细纹处移动选区，改变取样位置，观察哪张缩略图的条纹变化最大。</li>
+<li><b>手势采样</b>　请一名同学按住画板，快速上下移动。让其他同学根据稀疏的样本猜他画了几次波，再揭晓动作轨迹。</li>
+<li><b>抽样原理</b>　用已知频率的正弦波解释混叠。这里使用数学示例，三个现场实验使用你提供的输入。</li></ol>
+<p><b>设备权限</b>　征得参与者同意后再开始。请用系统浏览器打开网页，并在浏览器提示时允许使用相应设备。若权限受限，直接导入手机在现场录下的音频或拍摄的照片。</p>
+<p class="minor">录音、照片和手势轨迹都由本机浏览器处理，不会上传。分享投影时请避开个人信息。关闭页面前可分别导出音频、图片和轨迹数据。</p>
+<form method="dialog"><button class="primary">返回实验</button></form></dialog>
+<dialog id="erase"><h2>清空三个实验的数据？</h2><p>本页中的录音、照片和手势轨迹都会被清除。已经下载的文件不受影响。</p>
+<form method="dialog"><button value="cancel">取消</button><button value="yes" class="primary" id="confirmed">清空数据</button></form></dialog>
+<dialog id="sheet"><h2>空间采样实验用条纹纸</h2><p id="print-note">可以打印在 A4 纸上，或用手机拍下屏幕上的几组条纹，再把照片导入实验。拍摄时改变距离，比较粗条纹和细条纹的缩小效果。</p>
+<div id="stripes"></div>
+<form method="dialog"><button type="button" id="print">打印条纹纸</button><button class="primary">返回实验</button></form></dialog>
+<script>
+// Real PCM is captured at the browser audio graph rate. No samples leave this page.
+window.mountAudio = function mountAudio(root) {
+  "use strict";
+  root.innerHTML = `
+    <style>
+      .miclab { --mic-line: var(--line,#e0e2e7); font-variant-numeric:tabular-nums; min-width:0 }
+      .miclab [hidden] {display:none!important}
+      .miclab [data-mic=wave],.miclab [data-mic=spectrum] {display:block;width:100%;background:var(--pale);border-radius:6px;height:74px}
+      .miclab [data-mic=spectrum] {height:154px;background:white}
+      .miclab .toolbar {gap:8px;align-items:center;margin-block:10px}
+      .miclab .status {margin-block:7px;overflow-wrap:anywhere}
+      .miclab select {font:inherit;max-width:100%;padding:6px 10px;border:1px solid #a6b8ca;border-radius:6px;background:white;color:var(--ink)}
+      .miclab button[aria-pressed=true] {color:white;background:var(--blue);border-color:var(--blue)}
+      .miclab [data-mic=stop] {background:var(--red);border-color:var(--red);color:white}
+      .miclab button[data-mic=stop]:hover:not(:disabled){background:#993918;border-color:#993918;color:white}
+      .miclab .mic-plot-caption {display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;font-size:.91rem;font-weight:600}
+      .miclab .mic-plot-caption span {display:inline-block;margin-inline-end:10px}
+      .miclab .mic-plot-caption b {font-weight:inherit}
+      .miclab .mic-plot {margin:8px 0}
+      .miclab .mic-chart {padding:10px 12px 4px;border:1px solid var(--mic-line);border-radius:8px}
+      .miclab .mic-rate {display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px}
+      .miclab .mic-model {margin:7px 0;font-size:.93rem;color:var(--muted)}
+      .miclab .mic-model p {margin:.4em 0}
+      .miclab .mic-model summary {color:var(--blue);cursor:pointer}
+      .miclab .mic-warn {color:var(--red);font-weight:600}
+      .miclab .mic-question {color:var(--blue);font-weight:600}
+      .miclab .mic-plot-caption .mic-legend {display:flex;flex-wrap:wrap;gap:0 16px}
+      .miclab .mic-legend b:first-child {color:var(--red)}
+      .miclab .mic-legend b:last-child {color:var(--accent)}
+      .miclab [data-mic=clock] {font-weight:600;color:var(--red)}
+      .miclab .mic-save {display:flex;flex-wrap:wrap;gap:8px;margin:9px 0}
+      .miclab .mic-save button {min-height:2.1rem;font-size:.9rem}
+      .miclab .blind {width:min(610px,95vw)}
+      .miclab .blind::backdrop {background:#142c47}
+      .miclab .blind .poll-count {display:flex;gap:1rem;flex-wrap:wrap;margin:.75rem 0}
+      .miclab .blind input {display:block;width:6.7rem;font:inherit;padding:.38rem;border:1px solid #9fafc3;border-radius:5px;color:var(--ink)}
+      .miclab .blind button[aria-pressed=true] {color:#fff;background:#0071e3}
+      .miclab .blind .toolbar {margin-top:1.1rem}
+      @media(max-height:810px) and (min-width:760px) {
+        .miclab [data-mic=spectrum] {height:132px}
+        .miclab .toolbar {margin-block:8px}
+        .miclab.is-ready [data-mic=wave] {height:48px}
+      }
+    </style>
+    <section class="miclab">
+      <div class="intro hero"><p class="label">实验一 · 声音采样</p><h2>听见采样的差别</h2><p class="lead">说一句「嘶——四是四，十是十」，<br class="narrow">听听降采样怎样改变齿音。</p></div><div class="toolbar actions">
+        <button type="button" class="primary" data-mic="record"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><rect x="8.4" y="2" width="7.2" height="13" rx="3.6"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6"/></svg>开始录音</button>
+        <button type="button" data-mic="stop" hidden>结束录音</button>
+        <span data-mic="clock" hidden></span>
+        <button type="button" data-mic="load">导入音频<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg></button>
+        <input type="file" data-mic="file" hidden accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.webm" aria-label="选择音频文件">
+        <button type="button" data-mic-play="source" hidden>试听原声</button>
+        <button type="button" data-mic="clear" hidden>清除录音</button>
+        
+      </div>
+      <div data-mic="state" class="status" role="status"></div>
+      <canvas data-mic="wave" height="110" role="img" aria-label="录音波形"></canvas>
+      <div data-mic="privacy" class="cover"><canvas class="art" data-art="wave" aria-hidden="true"></canvas><p class="hint">录音最长 6 秒<span>·</span>录完即可进行 A/B 盲听</p></div><div data-mic="process" hidden>
+        <div class="toolbar">
+          <label class="mic-rate">抽取倍数 <select data-mic="factor"></select></label>
+          <button type="button" class="primary" data-mic="blind">全班盲听</button>
+          <button type="button" data-mic="compare">查看对比</button>
+          <span class="minor" data-mic="limit"></span>
+        </div>
+        <p data-mic="question" class="mic-question">先听 A、B 两个版本，再猜哪一个在抽取前做了低通滤波。</p>
+        <dialog data-mic="quiz" class="blind" aria-labelledby="listen-title">
+          <h2 id="listen-title">哪一段在抽取前做了低通滤波？</h2>
+          <p class="minor" data-mic="condition"></p>
+          <div class="toolbar">
+            <button type="button" data-mic="listenA">播放 A</button>
+            <button type="button" data-mic="listenB">播放 B</button>
+            <button type="button" data-mic="pauseBlind">停止播放</button>
+          </div>
+          <p>请大家举手选 A、选 B 或表示听不出差别。可以把人数记在下方，也可以直接揭晓。</p>
+          <div class="poll-count">
+            <label>选 A<input type="number" min="0" max="9999" step="1" placeholder="人数" inputmode="numeric"></label>
+            <label>选 B<input type="number" min="0" max="9999" step="1" placeholder="人数" inputmode="numeric"></label>
+            <label>听不出<input type="number" min="0" max="9999" step="1" placeholder="人数" inputmode="numeric"></label>
+          </div>
+          <p class="findings" hidden data-mic="answer" aria-live="polite"></p>
+          <div class="toolbar">
+            <button type="button" class="primary" data-mic="reveal">揭晓答案</button>
+            <button type="button" data-mic="again" hidden>打乱顺序再听</button>
+            <button type="button" data-mic="closeQuiz">返回频谱</button>
+          </div>
+        </dialog>
+        <div data-mic="result" hidden>
+          <div class="toolbar">
+            <button type="button" data-mic-play="direct">试听直接抽取</button>
+            <button type="button" data-mic-play="filtered">试听先滤波再抽取</button>
+            <button type="button" data-mic-play="delta">只听两路之差</button>
+            <button type="button" data-mic="silence" disabled>停止播放</button>
+            <span class="minor">请先调低音量。</span>
+          </div>
+          <figure class="mic-plot mic-chart">
+            <figcaption class="mic-plot-caption"><span>两路输出的平均功率谱</span><span class="mic-legend"><b>━ 直接抽取</b><b>┄ 先滤波再抽取</b></span></figcaption>
+            <canvas data-mic="spectrum" role="img" aria-label="两路输出的相对功率谱，横轴频率，纵轴分贝，使用相同的参考值"></canvas>
+          </figure>
+          <div data-mic="findings" class="findings" aria-live="polite"></div>
+          <div class="mic-save">
+            <button type="button" data-mic-save="source">保存原声 WAV</button>
+            <button type="button" data-mic-save="direct">保存直接抽取 WAV</button>
+            <button type="button" data-mic-save="filtered">保存滤波后 WAV</button>
+          </div>
+          <details class="mic-model"><summary>频谱、滤波器和录音数据说明</summary>
+            <p data-mic="method"></p>
+            <p>能量占比根据原声的单边功率谱估算。频谱采用 Hann 窗、50% 重叠，按帧平均。两条曲线以两路输出的共同峰值为 0 dB。频率接近新上限时，滤波器的过渡带也会影响听感。</p>
+            <p>两路之差等于直接抽取减去先滤波再抽取，包含过渡带的差异，只用于帮助分辨变化。试听使用相同的增益，首尾有极短的淡入淡出。导出格式为 16 位单声道 WAV。</p>
+          </details>
+        </div>
+      </div>
+      <details class="mic-model">
+        <summary>实验原理　为什么降采样会让高音变成杂音？</summary>
+        <p>先听“嘶”这一段。即使两个版本的采样率相同，直接抽取的版本也可能多出较低的沙沙声。</p>
+        <p>以 8 kHz 采样为例，能区分的频率上限是 4 kHz。假如原声中有 5 kHz 的分量，直接抽取就会让它折叠到 8 − 5 = 3 kHz，与原来的 3 kHz 成分混在一起。实际录音的高频成分因人而异。</p>
+        <p>在抽取前用低通滤波器衰减过高的声音，可以减少混叠。等到抽取之后再去掉 3 kHz，就会连同原声中这个频率的细节一起去掉。</p>
+      </details>
+    </section>`;
+  const lab = root.querySelector('.miclab');
+  const el = Object.fromEntries([...lab.querySelectorAll('[data-mic]')].map(x=>[x.dataset.mic,x]));
+  const listens = [...lab.querySelectorAll('[data-mic-play]')];
+  const playerButtons = Object.fromEntries(listens.map(b=>[b.dataset.micPlay,b]));
+  const clock = 6;
+  const colors = {ink:'#1d1d1f',line:'#e0e2e7',blue:'#0071e3',red:'#c64f1b',green:'#007965',muted:'#65656a'};
+  let ctx, stream, inputNode, captureNode, silentOut, rec, recPos=0, tick, timer, generated;
+  let session=0, gone=false, mode='ready', source=null, fs, originalSpectrum, result=null;
+  let voice, playerCounter=0, playing=null, animation, label='';
+  const hz = x=>Math.round(x)+' Hz';
+  const q = s=>Math.round(s*100)/100;
+  function status(text,warn=false) {
+    el.state.textContent=text;
+    el.state.classList.toggle('mic-warn',warn);
+  }
+  function valid(ticket){return !gone && session===ticket}
+  function ensureContext(){
+    if(!ctx||ctx.state==='closed'){
+      const Audio = window.AudioContext||window.webkitAudioContext;
+      if(!Audio) throw new Error('audio');
+      try{ctx=new Audio({sampleRate:48000});} catch {ctx=new Audio();}
+    }
+    return ctx;
+  }
+  function screens(next) {
+    mode=next;lab.dataset.stage=next;
+    const busy=['opening','reading','recording'].includes(mode);
+    el.record.hidden=busy;
+    el.load.hidden=busy;
+    el.stop.hidden=!busy;
+    el.stop.textContent=mode==='recording'?'结束录音':mode==='opening'?'取消申请':'取消导入';
+    el.clear.hidden=!source;
+    el.clock.hidden=mode!=='recording';
+    el.privacy.hidden=busy||!!source;
+    el.process.hidden=!source;
+    playerButtons.source.hidden=!source;
+    el.result.hidden=!result;
+    el.compare.hidden=!!result;
+    el.question.hidden=!!result;
+    lab.classList.toggle('is-ready',!!source);
+  }
+  function releaseCapture(){
+    clearTimeout(timer);cancelAnimationFrame(tick);
+    if(captureNode?.port){captureNode.port.onmessage=null;captureNode.port.close()}
+    if(captureNode&&'onaudioprocess' in captureNode)captureNode.onaudioprocess=null;
+    for(const node of [inputNode,captureNode,silentOut])if(node)node.disconnect();
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    captureNode=inputNode=silentOut=stream=null;
+  }
+  function stopPlayback(){
+    ++playerCounter;cancelAnimationFrame(animation);playing=null;
+    el.listenA.setAttribute('aria-pressed','false');el.listenB.setAttribute('aria-pressed','false');
+    if(voice){voice.onended=null;try{voice.stop()}catch{}voice.disconnect();voice=null}
+    listens.forEach(b=>{b.setAttribute('aria-pressed','false');if(b.dataset.normal)b.textContent=b.dataset.normal});
+    el.silence.disabled=true;
+    if(!gone)drawWave();
+  }
+  function clear(close=true){
+    ++session;releaseCapture();
+    source=originalSpectrum=result=rec=generated=null;recPos=0;label='';
+    stopPlayback();
+    if(close&&ctx){ctx.close().catch(()=>{});ctx=null}
+    el.file.value='';
+    el.findings.textContent='';el.method.textContent='';
+    el.spectrum.width=el.spectrum.width;
+    if(!gone){screens('ready');drawWave();status('')}
+    return session;
+  }
+  function error(msg){clear();status(msg,true)}
+  function surface(canvas){
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(w<=0||h<=0)return null;
+    const scale=Math.min(2,window.devicePixelRatio||1);
+    const W=Math.round(w*scale),H=Math.round(h*scale);
+    if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+    const g=canvas.getContext('2d');
+    g.setTransform(scale,0,0,scale,0,0);g.clearRect(0,0,w,h);
+    g.font='13px "Microsoft YaHei",sans-serif';return {g,w,h};
+  }
+  function drawWave(pos){
+    const surf=surface(el.wave);if(!surf)return;
+    const {g,w,h}=surf,y=h/2;
+    const data=source||rec,n=source?source.length:recPos;
+    if(!n){
+      g.fillStyle=colors.muted;g.textAlign='center';
+      g.fillText(mode==='recording'?'等待麦克风信号…':'录音波形将在这里显示',w/2,y+5);return;
+    }
+    const step=data.length/w;
+    g.strokeStyle=colors.line;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();
+    g.strokeStyle=colors.blue;
+    const gain=source?0.9/Math.max(0.003,generated.peak):2.5;
+    g.beginPath();
+    for(let x=0;x*step<n;x++){
+      let lo=0,hi=0;
+      for(let j=Math.floor(x*step),end=Math.min(n,Math.ceil((x+1)*step));j<end;j++){
+        const v=data[j];if(v<lo)lo=v;if(v>hi)hi=v;
+      }
+      g.moveTo(x+.5,y-1-y*Math.min(.95,hi*gain));g.lineTo(x+.5,y+1-y*Math.max(-.95,lo*gain));
+    }g.stroke();
+    if(pos!=null||rec){
+      const x=(pos??recPos/rec.length)*w;
+      g.strokeStyle=colors.red;g.lineWidth=2;g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();g.lineWidth=1;
+    }
+  }
+  function redraw(){if(!gone){drawWave();if(result)drawSpectrum()}}
+  const observer=typeof ResizeObserver==='function'?new ResizeObserver(redraw):null;
+  observer?.observe(el.wave);observer?.observe(el.spectrum);
+  // The recorder only forwards input samples. The output remains silent.
+  async function recorder(a,ticket){
+    if(a.audioWorklet&&window.AudioWorkletNode){
+      const body=`class SamplerMic extends AudioWorkletProcessor {
+        process(inputs){const x=inputs[0]?.[0];if(x?.length)this.port.postMessage(x);return true}
+      } registerProcessor("sampler-mic-${ticket}",SamplerMic)`;
+      const url=URL.createObjectURL(new Blob([body],{type:'text/javascript'}));
+      try{
+        await a.audioWorklet.addModule(url);
+        if(!valid(ticket))return null;
+        const n=new AudioWorkletNode(a,'sampler-mic-'+ticket,{channelCount:1,channelCountMode:'explicit'});
+        n.port.onmessage=e=>append(e.data,ticket);
+        n.onprocessorerror=()=>{if(valid(ticket)&&mode==='recording')error('未能继续录音，请重试或选择“导入音频”。')};
+        return n;
+      }catch{}finally{URL.revokeObjectURL(url)}
+    }
+    if(!valid(ticket))return null;
+    const n=a.createScriptProcessor(2048,1,1);
+    n.onaudioprocess=e=>append(e.inputBuffer.getChannelData(0),ticket);
+    return n;
+  }
+  function append(x,ticket){
+    if(!valid(ticket)||mode!=='recording')return;
+    const count=Math.min(rec.length-recPos,x.length);
+    rec.set(x.subarray(0,count),recPos);recPos+=count;
+    if(recPos===rec.length)finish();
+  }
+  async function record(){
+    const ticket=clear();
+    if(!navigator.mediaDevices?.getUserMedia){
+      error('这里不能访问麦克风。请用 Chrome 或 Edge 打开本地网页，或在手机上录音后点“导入音频”。');return;
+    }
+    screens('opening');status('请在浏览器弹窗中允许使用麦克风。出现计时后再说话。');
+    try{
+      const a=ensureContext();fs=a.sampleRate;
+      const started=a.resume().catch(()=>false);
+      const mic=await navigator.mediaDevices.getUserMedia({video:false,audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      if(!valid(ticket)){mic.getTracks().forEach(t=>t.stop());return}
+      stream=mic;
+      const node=await recorder(a,ticket);
+      if(!valid(ticket)){node?.disconnect();return}
+      captureNode=node;
+      if(await started===false)throw new Error('resume');
+      if(!valid(ticket))return;
+      inputNode=a.createMediaStreamSource(stream);silentOut=a.createGain();silentOut.gain.value=0;
+      rec=new Float32Array(fs*clock);recPos=0;
+      inputNode.connect(captureNode);captureNode.connect(silentOut);silentOut.connect(a.destination);
+      screens('recording');status('正在录音。请说“嘶——四是四，十是十”。');
+      mic.getAudioTracks()[0].onended=()=>{if(valid(ticket)&&mode==='recording')finish()};
+      const render=()=>{if(!valid(ticket)||mode!=='recording')return;el.clock.textContent=(recPos/fs).toFixed(1)+' / 6.0 秒';drawWave();tick=requestAnimationFrame(render)};
+      render();timer=setTimeout(()=>{if(valid(ticket)&&mode==='recording')finish()},6000);
+    }catch(e){
+      if(!valid(ticket))return;
+      const info={NotAllowedError:'麦克风未获授权。请在浏览器地址栏和系统隐私设置中允许访问后重试。',NotFoundError:'没有检测到麦克风。',NotReadableError:'麦克风可能正被其他程序占用。'};
+      error((info[e.name]||'此浏览器无法启动录音。请改用 Chrome 或 Edge。')+'也可以选择“导入音频”。');
+    }
+  }
+  function finish(){
+    if(mode!=='recording'){clear();return}
+    releaseCapture();
+    if(recPos<fs*.15){error('录音太短或没有收到声音，请重试并说满一秒。');return}
+    const x=rec.slice(0,recPos);rec=null;recPos=0;
+    accept(x,'现场录音');
+  }
+  async function loadFile(){
+    const file=el.file.files?.[0];if(!file)return;
+    if(file.size>32*1024*1024){status('请选择不超过 32 MB 的音频片段，或直接录音。',true);el.file.value='';return}
+    const ticket=clear();screens('reading');status('正在本机读取音频…');
+    try{
+      const a=ensureContext();fs=a.sampleRate;
+      const raw=await file.arrayBuffer();if(!valid(ticket))return;
+      const decoded=await a.decodeAudioData(raw);if(!valid(ticket))return;
+      fs=decoded.sampleRate;
+      const x=new Float32Array(Math.min(clock*fs,decoded.length));
+      if(x.length<fs*.15)throw new Error('short');
+      for(let c=0;c<decoded.numberOfChannels;c++){
+        const y=decoded.getChannelData(c);
+        for(let i=0;i<x.length;i++)x[i]+=y[i]/decoded.numberOfChannels;
+      }
+      accept(x,file.name+(decoded.duration>clock?'（前 6 秒）':''));
+    }catch{if(valid(ticket))error('音频太短或浏览器无法解码。请换一段 WAV、MP3 或 M4A 录音。')}
+  }
+  function peak(x){let p=0;for(const v of x)p=Math.max(p,Math.abs(v));return p}
+  function accept(x,description){
+    const p=peak(x);
+    if(!Number.isFinite(p)||p<.00003){error('几乎没有采集到声音。请确认麦克风已开启、靠近一些重录，或导入其他录音。');return}
+    source=x;label=description;generated={peak:p};
+    const factors=[2,3,4,5,6,8,10,12,16,20,24,30,32,48].filter(m=>fs%m===0&&fs/m>=3000&&fs/m<=20000);
+    if(!factors.length){error('浏览器处理采样率不适合本实验，请改用 Chrome 或 Edge。');return}
+    const best=target=>factors.reduce((a,b)=>Math.abs(fs/a-target)<=Math.abs(fs/b-target)?a:b);
+    const chosen=[...new Set([best(16000),best(8000),best(4000)])];
+    el.factor.replaceChildren(...chosen.map(m=>new Option('每 '+m+' 点取 1 → '+hz(fs/m),String(m))));
+    el.factor.value=String(best(8000));
+    status(label+' · '+(x.length/fs).toFixed(2)+' 秒 · 浏览器处理率 '+hz(fs)+' · 单声道'+(p<.005?'。声音较弱，请靠近麦克风再试。':p>=.999?'。有削波风险，建议稍远一些再录。':''),p<.005||p>=.999);
+    originalSpectrum=powerSpectrum(source,2048);
+    screens('loaded');changeFactor();drawWave();
+  }
+  function changeFactor(){
+    stopPlayback();
+    const m=Number(el.factor.value);
+    el.limit.textContent='新频率上限 '+hz(fs/(2*m))+' · 样本数约为原来的 1/'+m;
+    if(result)compare();
+  }
+  // Centered convolution at retained samples, 32 M + 1 real symmetric taps.
+  function decimate(x,m){
+    const half=16*m,cut=.45/m;
+    const h=Float64Array.from({length:half*2+1},(_,i)=>{
+      const k=i-half;
+      return (k===0?2*cut:Math.sin(2*Math.PI*cut*k)/(Math.PI*k))*(.54+.46*Math.cos(Math.PI*k/half));
+    });
+    const norm=h.reduce((sum,v)=>sum+v,0);
+    const len=Math.ceil(x.length/m);
+    const direct=new Float32Array(len),filtered=new Float32Array(len),delta=new Float32Array(len);
+    for(let i=0;i<len;i++){
+      const k=i*m;
+      let y=0;
+      for(let j=Math.max(-half,-k),last=Math.min(half,x.length-1-k);j<=last;j++)y+=h[half+j]*x[k+j];
+      direct[i]=x[k];filtered[i]=y/norm;delta[i]=x[k]-filtered[i];
+    }
+    return {direct,filtered,delta};
+  }
+  function powerSpectrum(x,maxSize){
+    let n=maxSize;while(n>x.length)n>>=1;
+    const out=new Float64Array(n/2+1),real=new Float64Array(n),imag=new Float64Array(n);
+    const cw=Float64Array.from({length:n/2},(_,k)=>Math.cos(2*Math.PI*k/n));
+    const sw=Float64Array.from(cw,(_,k)=>-Math.sin(2*Math.PI*k/n));
+    const win=Float64Array.from({length:n},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/n));
+    const ip=new Uint32Array(n);
+    for(let i=1;i<n;i++)ip[i]=(ip[i>>1]>>1)|((i&1)*n/2);
+    let frames=0;
+    for(let start=0;start+n<=x.length;start+=n/2){
+      frames++;imag.fill(0);
+      for(let i=0;i<n;i++)real[ip[i]]=x[start+i]*win[i];
+      for(let block=2;block<=n;block*=2){
+        for(let offset=0;offset<n;offset+=block){
+          for(let i=0;i<block/2;i++){
+            const s=offset+i,t=s+block/2,j=i*n/block;
+            const u=real[t]*cw[j]-imag[t]*sw[j],v=real[t]*sw[j]+imag[t]*cw[j];
+            real[t]=real[s]-u;imag[t]=imag[s]-v;real[s]+=u;imag[s]+=v;
+          }
+        }
+      }
+      for(let j=0;j<=n/2;j++)out[j]+=(j&&j!==n/2?2:1)*(real[j]**2+imag[j]**2);
+    }
+    return out.map(p=>p/Math.max(frames,1));
+  }
+  function compare(){
+    if(!source)return;
+    stopPlayback();
+    const m=Number(el.factor.value),rate=fs/m;
+    result={m,rate,...decimate(source,m)};
+    result.directPower=powerSpectrum(result.direct,1024);
+    result.filteredPower=powerSpectrum(result.filtered,1024);
+    let high=0,all=0;
+    originalSpectrum.forEach((p,k)=>{all+=p;if(k*fs/(2*(originalSpectrum.length-1))>rate/2)high+=p});
+    const pct=100*high/Math.max(all,1e-30);
+    const explanation=pct<.1?'高频能量很少，两路可能接近。可换成更低采样率，或把“嘶”拉长再录。':'直接抽取会把高频折回低频。先滤波再抽取能减少这类杂音，但会舍去部分高音。';
+    const approx=pct>0&&pct<.01?'不到 0.01%':'约 '+q(pct)+'%';
+    el.findings.textContent='原声中高于 '+hz(rate/2)+' 的频带占总能量的'+approx+'。'+explanation;
+    el.method.textContent='输入 '+source.length+' 个样本，处理率 '+hz(fs)+'。每 '+m+' 点保留 1 个，共 '+result.direct.length+' 个样本。低通滤波使用 '+(32*m+1)+' 点 Hamming 窗 FIR，名义截止频率 '+hz(.45*rate)+'。按中心对齐后抽取，边界补零。浏览器会把文件或麦克风数据转换到当前处理率。';
+    screens('show');drawSpectrum();
+  }
+  function drawSpectrum(){
+    const surf=surface(el.spectrum);if(!surf)return;
+    const {g,w,h}=surf,L=36,R=w-17,T=15,B=h-26;
+    const unit=Math.max(1e-26,peak(result.directPower),peak(result.filteredPower));
+    g.textAlign='right';g.lineWidth=1;
+    for(let d=0;d<=60;d+=20){
+      const y=T+(B-T)*d/60;
+      g.fillStyle=colors.muted;g.fillText(d?'-'+d:'dB 0',L-5,y+4);
+      g.beginPath();g.strokeStyle=colors.line;g.moveTo(L,y);g.lineTo(R,y);g.stroke();
+    }
+    const steps=w>460?8:4;
+    for(let i=0;i<=steps;i++){
+      const x=L+(R-L)*i/steps;
+      g.textAlign=i===steps?'right':'center';
+      g.fillText(q(result.rate*i/(2000*steps))+(i===steps?' kHz':''),x,h-6);
+    }
+    [[result.directPower,colors.red,[]],[result.filteredPower,colors.green,[6,3]]].forEach(([s,color,dash])=>{
+      g.lineWidth=1.85;g.strokeStyle=color;g.setLineDash(dash);g.beginPath();
+      for(let i=0;i<s.length;i++){
+        const x=L+(R-L)*i/(s.length-1),y=T+(B-T)*Math.min(60,-10*Math.log10(Math.max(1e-30,s[i])/unit))/60;
+        if(!i)g.moveTo(x,y);else g.lineTo(x,y);
+      }g.stroke();
+    });
+    g.setLineDash([]);g.lineWidth=1;
+  }
+  const getTrack=id=>id==='source'?[source,fs]:[result[id],result.rate];
+  async function play(id){
+    if(playing===id){stopPlayback();return}
+    stopPlayback();
+    const request=playerCounter;
+    try{
+      const a=ensureContext();await a.resume();
+      if(gone||playerCounter!==request)return;
+      const [x,rate]=getTrack(id);
+      // All branches use the same gain. No automatic playback or feedback.
+      const g=Math.min(5,.38/Math.max(generated.peak,.001));
+      const gain=a.createGain();
+      const b=a.createBuffer(1,x.length,fs);
+      b.copyToChannel(x,0);
+      const now=a.currentTime,dur=x.length/rate;
+      gain.gain.setValueAtTime(0,now);
+      gain.gain.linearRampToValueAtTime(g,now+.005);
+      gain.gain.setValueAtTime(g,now+dur-.005);
+      gain.gain.linearRampToValueAtTime(0,now+dur);
+      voice=a.createBufferSource();voice.buffer=b;voice.playbackRate.value=rate/fs;
+      voice.connect(gain);gain.connect(a.destination);
+      playing=id;el.silence.disabled=false;
+      if(el.quiz.open)(id===aIs?el.listenA:el.listenB).setAttribute('aria-pressed','true');
+      const btn=playerButtons[id];btn.setAttribute('aria-pressed','true');btn.textContent='停止 · '+btn.dataset.normal.replace('试听','');
+      voice.onended=()=>{gain.disconnect();if(request===playerCounter)stopPlayback()};
+      voice.start();
+      const update=()=>{if(request!==playerCounter)return;drawWave(Math.min(1,(a.currentTime-now)/dur));animation=requestAnimationFrame(update)};
+      update();
+    }catch{if(request===playerCounter){stopPlayback();status('未能播放，请检查浏览器的声音权限，或保存 WAV 在本机播放。',true)}}
+  }
+  function save(id){
+    const [x,rate]=getTrack(id),bytes=new ArrayBuffer(44+x.length*2),v=new DataView(bytes);
+    const ascii=(off,s)=>{for(let i=0;i<s.length;i++)v.setUint8(off+i,s.charCodeAt(i))};
+    const u16=(off,n)=>v.setUint16(off,n,true),u32=(off,n)=>v.setUint32(off,n,true);
+    ascii(0,'RIFF');u32(4,bytes.byteLength-8);ascii(8,'WAVEfmt ');u32(16,16);u16(20,1);u16(22,1);
+    u32(24,rate);u32(28,2*rate);u16(32,2);u16(34,16);ascii(36,'data');u32(40,x.length*2);
+    for(let i=0;i<x.length;i++)v.setInt16(44+i*2,Math.round(Math.min(1,Math.max(-1,x[i]))*32767),true);
+    const url=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
+    const link=document.createElement('a');link.href=url;
+    link.download=({source:'原声',direct:'直接抽取',filtered:'低通后抽取'})[id]+'_'+rate+'Hz.wav';
+    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
+  }
+  el.record.onclick=record;el.stop.onclick=finish;
+  el.load.onclick=()=>{stopPlayback();el.file.click()};
+  el.file.onchange=loadFile;el.clear.onclick=()=>clear();el.factor.onchange=changeFactor;
+  el.compare.onclick=compare;el.silence.onclick=stopPlayback;
+  let aIs='filtered';
+  const votes=Array.from(el.quiz.querySelectorAll('input'));
+  function startQuiz(){
+    if(!source)return;
+    stopPlayback();if(!result)compare();
+    aIs=crypto.getRandomValues(new Uint8Array(1))[0]%2?'filtered':'direct';
+    el.condition.textContent='同一段录音，两段输出均为 '+hz(result.rate)+'。顺序随机，请先调低音量。';
+    votes.forEach(v=>{v.value='';v.readOnly=false});
+    el.answer.hidden=el.again.hidden=true;el.answer.textContent='';el.reveal.hidden=false;
+    if(!el.quiz.open)el.quiz.showModal();
+    el.listenA.focus();
+  }
+  el.blind.onclick=el.again.onclick=startQuiz;
+  el.listenA.onclick=()=>play(aIs);
+  el.listenB.onclick=()=>play(aIs==='direct'?'filtered':'direct');
+  el.pauseBlind.onclick=stopPlayback;
+  el.closeQuiz.onclick=()=>el.quiz.close();
+  el.quiz.onclose=stopPlayback;
+  el.reveal.onclick=()=>{
+    if(!votes.every(v=>v.reportValidity()))return;
+    stopPlayback();
+    const [a,b,n]=votes.map(v=>Number(v.value));
+    const total=a+b+n,correct=aIs==='filtered'?a:b;
+    el.answer.textContent=(aIs==='filtered'?'A 先低通再抽取，B 直接抽取。':'B 先低通再抽取，A 直接抽取。')+
+      (total?'共 '+total+' 人参与，'+correct+' 人选对，'+n+' 人听不出差别。':'')+'换一段录音，听感也可能改变。';
+    el.answer.hidden=el.again.hidden=false;el.reveal.hidden=true;
+    votes.forEach(v=>v.readOnly=true);
+  };
+  listens.forEach(b=>{b.dataset.normal=b.textContent;b.onclick=()=>play(b.dataset.micPlay)});
+  lab.querySelectorAll('[data-mic-save]').forEach(b=>b.onclick=()=>save(b.dataset.micSave));
+  function pause(){
+    if(mode==='recording')finish();
+    else if(mode==='opening'||mode==='reading')clear();
+    stopPlayback();
+  }
+  function hide(){if(document.hidden)pause()}
+  document.addEventListener('visibilitychange',hide);
+  window.addEventListener('pagehide',pause);
+  clear();
+  function disposeAudio(){
+    gone=true;observer?.disconnect();clear();
+    document.removeEventListener('visibilitychange',hide);
+    window.removeEventListener('pagehide',pause);
+  }
+  disposeAudio.pause=pause;
+  return disposeAudio;
+};
+
+</script>
+<script>
+(function () {
+  "use strict";
+  window.mountPhoto = function mountPhoto(root) {
+    root.innerHTML = `
+    <section class="photo-lab">
+      <style>
+        .photo-lab [hidden] { display: none !important; }
+        .photo-lab .ph-frame { margin: 0; }
+        .photo-lab .ph-preview { width: 100%; max-height: min(46vh, 410px); display: block; background: #111d2c; object-fit: contain; border-radius: 7px; }
+        .photo-lab .ph-tips { padding: .9rem 1rem; border-left: 3px solid var(--blue); background: var(--pale); line-height: 1.6; margin: 1rem 0 .55rem; }
+        .photo-lab .ph-tips p { margin: .3rem 0; }
+        .photo-lab .ph-tips strong { color: var(--blue); }
+        .photo-lab .ph-source { display: grid; grid-template-columns: minmax(138px, 195px) minmax(0, 1fr); align-items: center; gap: .5rem 1rem; margin: .4rem 0 .6rem; }
+        .photo-lab .ph-mapbox { display: grid; place-items: center; border-radius: 6px; background: var(--pale); height: 110px; }
+        .photo-lab .ph-map { display: block; max-width: 100%; max-height: 110px; touch-action: none; cursor: crosshair; }
+        .photo-lab .ph-options .toolbar { margin: .18rem 0; gap: .4rem 1.2rem; }
+        .photo-lab .ph-options label { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+        .photo-lab .ph-options select { padding: .28rem .55rem; font: inherit; color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 5px; }
+        .photo-lab .ph-options input { width: min(8rem, 40vw); accent-color: var(--blue); margin: 0; }
+        .photo-lab .ph-options output { min-width: 2ch; color: var(--blue); font-variant-numeric: tabular-nums; }
+        .photo-lab .ph-options p { margin: .26rem 0; line-height: 1.4; }
+        .photo-lab .ph-results { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .78rem; }
+        .photo-lab .ph-results figure { min-width: 0; margin: 0; }
+        .photo-lab .ph-results figcaption { margin-bottom: .35rem; font-size: 1rem; font-weight: 650; line-height: 1.45; }
+        .photo-lab .ph-results small { font-size: .85rem; font-weight: 400; color: var(--muted); white-space: nowrap; }
+        .photo-lab .ph-results canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+        .photo-lab .ph-view { background: var(--pale); display: grid; place-items: center; overflow: hidden; border-radius: 4px; }
+        .photo-lab .ph-mean figcaption { color: var(--accent); }
+        .photo-lab .ph-direct figcaption { color: var(--red); }
+        .photo-lab .ph-status { margin: .4rem 0; }
+        .photo-lab .ph-status[data-error="true"] { color: var(--red); }
+        .photo-lab .ph-status:empty { display: none; }
+        .photo-lab .ph-footnote { margin: .52rem 0; line-height: 1.45; }
+        @media(max-width: 760px) {
+          .photo-lab .ph-source { grid-template-columns: minmax(0, 1fr); }
+          .photo-lab .ph-mapbox { height: 158px; }
+          .photo-lab .ph-map { max-height: 158px; }
+          .photo-lab .ph-results { grid-template-columns: repeat(2, minmax(0,1fr)); gap: .6rem; }
+          .photo-lab .ph-results figure:first-child { grid-column: 1 / -1; max-width: 320px; width: 76%; justify-self: center; }
+          .photo-lab .ph-results small { display: block; }
+          .photo-lab .ph-results figcaption { font-size: .95rem; }
+          .photo-lab .ph-options .toolbar { margin-block: .48rem; }
+        }
+      </style>
+      <div class="intro hero"><p class="label">实验二 · 图像采样</p><h2>细条纹怎么变粗了？</h2><p class="lead">拍下条纹衣物或百叶窗，<br class="narrow">缩小照片，看看哪里冒出了新的条纹。</p></div><div class="toolbar actions">
+        <button type="button" class="primary" data-ph="open">打开摄像头</button>
+        <button type="button" class="primary" data-ph="shoot" hidden disabled>拍照并分析</button>
+        <button type="button" data-ph="stop" hidden>关闭摄像头</button>
+        <button type="button" data-ph="import">导入照片<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg></button>
+        <input type="file" hidden accept="image/jpeg,image/png,image/webp,image/avif,image/bmp,.jpg,.jpeg,.png,.webp,.avif,.bmp" data-ph="file">
+        <button type="button" data-ph="save" hidden>保存对比图</button>
+        <button type="button" data-ph="clear" hidden>清除照片</button>
+      </div>
+      <p class="status ph-status" aria-live="polite" role="status" data-ph="status"></p>
+      <figure data-ph="preview" class="ph-frame" hidden>
+        <video muted autoplay playsinline class="ph-preview" aria-label="实时取景，不录制视频"></video>
+        <figcaption class="minor">让纹理占满画面，等对焦稳定后拍照。只截取当前画面，不录制声音或视频。</figcaption>
+      </figure>
+      <div data-ph="hints" class="cover"><canvas class="art" data-art="grid" aria-hidden="true"></canvas><p class="hint">没有合适的物品？<button id="sample-paper" type="button">打开实验条纹纸<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg></button></p></div>
+      <div data-ph="analysis" hidden>
+        <div class="ph-source">
+          <div class="ph-mapbox"><canvas class="ph-map" data-ph="map" tabindex="0" aria-label="原始照片。点击、拖动或按方向键移动蓝色选区。"></canvas></div>
+          <div class="ph-options">
+            <p data-ph="source"></p>
+            <div class="toolbar">
+              <label>缩小倍数<select data-ph="factor"><option value="2">2 倍</option><option value="4" selected>4 倍</option><option value="8">8 倍</option><option value="16">16 倍</option></select></label>
+              <label>取样偏移<input data-ph="phase" type="range" min="0" max="3" step="1" value="0"><output data-ph="offset">0</output></label>
+            </div>
+            <p class="minor" data-ph="location"></p>
+          </div>
+        </div>
+        <div class="ph-results">
+          <figure><figcaption>原图选区　<small data-ph="crop-size"></small></figcaption>
+            <div class="ph-view"><canvas data-ph="crop" aria-label="原图选区的原始像素"></canvas></div></figure>
+          <figure class="ph-direct"><figcaption>直接抽取　<small data-ph="direct-size"></small></figcaption>
+            <div class="ph-view"><canvas data-ph="direct" aria-label="从每个方块取相同位置的像素"></canvas></div></figure>
+          <figure class="ph-mean"><figcaption>先做块平均　<small data-ph="mean-size"></small></figcaption>
+            <div class="ph-view"><canvas data-ph="mean" aria-label="取每个方块的平均颜色"></canvas></div></figure>
+        </div>
+        <p class="findings" data-ph="finding"></p>
+        <p class="minor ph-footnote">三幅图按相同视野放大显示。拖动偏移时，哪幅图的细纹在动？均匀的墙面可能几乎不变，换一处密集条纹再试。</p>
+        <details><summary>这些数值是怎么算的？</summary>
+          <p data-ph="method"></p>
+          <p>输出的横、纵奈奎斯特频率均为每个原像素 1/(2M) 周期。过密的周期纹理可能折叠成新的宽纹。块平均是简单的低通滤波，会损失一些细节，也不能保证消除所有混叠。</p>
+          <p>RGB 平均绝对差是两张缩小图对应像素的红、绿、蓝三个通道差值取绝对值再求平均，范围 0–255。它只表示两种算法的输出差异，不能用来断定是否出现摩尔纹。</p>
+        </details>
+      </div>
+      <details>
+        <summary>实验原理　细条纹怎么会变成粗条纹？</summary>
+        <p>试着拖动“取样偏移”。照片没有动，直接抽取的缩略图却可能出现移动的宽纹。取样点落在亮处还是暗处，会改变缩略图的明暗。</p>
+        <p>假设原图有一排竖纹，每 5 列重复一次。每 4 列取 1 列，相当于每次离下一个周期的相同位置还差 1 列。走 5 步才回到同一位置，横跨 5 × 4 = 20 列原图像素。于是缩略图上每 5 列就出现一个宽纹周期。</p>
+        <p>把宽高各缩到四分之一时，先对每个 4 × 4 像素块求平均，亮区和暗区都会影响结果。这样能减弱假条纹，代价是部分细纹会变模糊。</p>
+      </details>
+    </section>`;
+    const shell = root.querySelector(".photo-lab");
+    const find = key => shell.querySelector('[data-ph="' + key + '"]');
+    const video = root.querySelector("video");
+    const map = find("map"), crop = find("crop"), direct = find("direct"), mean = find("mean");
+    const signal = new AbortController();
+    function listen(node, type, callback) {
+      node.addEventListener(type, callback, {signal: signal.signal});
+    }
+    let active = true, rev = 0, stream = null, opening = false, photo = null;
+    let x0 = 0, y0 = 0, values, meanData, selectionRAF = 0, currentURL = "";
+    let pendingSave = 0;
+    const urls = new Set();
+    const mapCtx = map.getContext("2d"), sourceCtx = crop.getContext("2d", {willReadFrequently:true});
+    const directCtx = direct.getContext("2d"), meanCtx = mean.getContext("2d");
+    const fmtSize = img => img.width + " × " + img.height;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)));
+    const current = token => active && token === rev;
+    root.querySelector("#sample-paper").onclick=()=>document.querySelector("#target").click();
+    function say(message, error = false) {
+      find("status").textContent = message;
+      find("status").dataset.error = error;
+    }
+    function mediaState() {
+      root.dataset.stage=opening?"opening":photo?"loaded":"ready";find("open").hidden = opening;
+      find("open").textContent = photo ? "重新拍照" : "打开摄像头";
+      find("shoot").hidden = find("stop").hidden = !opening;
+      find("preview").hidden = !stream;
+      find("analysis").hidden = find("save").hidden = find("clear").hidden = !photo || opening;
+      find("hints").hidden = !!photo || opening;
+    }
+    const stopTracks = s => { if (s) for (const t of s.getTracks()) t.stop(); };
+    function release() {
+      rev++;
+      opening = false;
+      stopTracks(stream);
+      stream = null;
+      video.pause();
+      video.srcObject = null;
+      if (currentURL) { URL.revokeObjectURL(currentURL); currentURL = ""; }
+      find("shoot").disabled = true;
+      mediaState();
+    }
+    function stop() {
+      release();
+      say("摄像头已关闭。");
+    }
+    async function start() {
+      release();
+      if (!navigator.mediaDevices?.getUserMedia) {
+        say("当前浏览器无法打开摄像头。请用 Chrome 或 Edge 直接打开此文件，或点“导入照片”。", true);
+        return;
+      }
+      opening = true;
+      mediaState();
+      say("请允许访问摄像头。若无法授权，可直接导入照片。");
+      const ticket = rev;
+      try {
+        const got = await navigator.mediaDevices.getUserMedia({
+          audio: false, video: {facingMode: {ideal:"environment"}, width:{ideal:1920}, height:{ideal:1080}}
+        });
+        if (!current(ticket)) { stopTracks(got); return; }
+        stream = got;
+        const track = got.getVideoTracks()[0];
+        if (!track || track.readyState === "ended") throw new Error("no camera");
+        listen(track, "ended", () => {
+          if (!current(ticket)) return;
+          release();
+          say("摄像头已经断开，请重新打开或导入照片。", true);
+        });
+        video.muted = true;
+        video.srcObject = stream;
+        mediaState();
+        await video.play();
+        if (!current(ticket)) return;
+        find("shoot").disabled = false;
+        say("正在取景。对准密集条纹，拍下清晰的一帧。");
+      } catch (err) {
+        if (!current(ticket)) return;
+        release();
+        const reason = {
+          NotAllowedError: "摄像头权限未获允许。可在浏览器地址栏的网站权限中开启摄像头，再重新打开。",
+          NotFoundError: "未找到可用摄像头。",
+          NotReadableError: "摄像头可能正被其他程序占用。",
+          SecurityError: "当前浏览器限制了摄像头访问。"
+        }[err.name] || "未能打开摄像头，请检查设备是否正常。";
+        say(reason + " 也可以点“导入照片”继续。", true);
+      }
+    }
+    function capture() {
+      if (!stream || !video.videoWidth || video.readyState < 2) {
+        say("视频画面还在加载，请稍后再拍。", true);
+        return;
+      }
+      const frame = document.createElement("canvas");
+      frame.width = video.videoWidth;
+      frame.height = video.videoHeight;
+      try {
+        frame.getContext("2d").drawImage(video, 0, 0);
+        release();
+        load(frame, frame.width, frame.height, "现场拍照");
+      } catch {
+        release();
+        say("未能读取当前画面，请重新拍照或导入照片。", true);
+      }
+    }
+    async function importFile() {
+      const file = find("file").files?.[0];
+      find("file").value = "";
+      if (!file) return;
+      release();
+      if (file.type && !/^image\/(png|jpeg|webp|bmp|avif|x-ms-bmp)$/i.test(file.type)) {
+        say("请导入浏览器能读取的照片，例如 JPG、PNG 或 WebP。手机 HEIC 照片可以先转成 JPG。", true);
+        return;
+      }
+      const ticket = rev;
+      const img = new Image();
+      say("正在本地读取照片…");
+      const url = URL.createObjectURL(file);
+      currentURL = url;
+      try {
+        img.src = url;
+        await img.decode();
+        if (!current(ticket)) return;
+        load(img, img.naturalWidth, img.naturalHeight, "本地照片");
+      } catch {
+        if (current(ticket)) say("这张照片未能解码。请换一张 JPG、PNG 或 WebP 照片。", true);
+      } finally {
+        if (currentURL === url) { URL.revokeObjectURL(url); currentURL = ""; }
+      }
+    }
+    function dropPixels() {
+      if (selectionRAF) cancelAnimationFrame(selectionRAF);
+      selectionRAF = 0;
+      if (photo?.src instanceof HTMLCanvasElement) photo.src.width = 1;
+      photo = values = meanData = null;
+      for (const img of [map,crop,direct,mean]) img.width = img.height = 1;
+      pendingSave++;
+    }
+    function erase() {
+      release();
+      dropPixels();
+      mediaState();
+      say("本页的照片和分析结果已清除。");
+    }
+    function load(src, width, height, label) {
+      if (width < 16 || height < 16) {
+        say("这张图片太小，请选择宽和高都不少于 16 像素的照片。", true);
+        return;
+      }
+      dropPixels();
+      photo = {src, width, height, label};
+      const mapScale = Math.min(1, 650 / width, 440 / height);
+      map.width = Math.max(1, Math.round(width * mapScale));
+      map.height = Math.max(1, Math.round(height * mapScale));
+      crop.width = Math.min(320, 16 * Math.floor(width / 16));
+      crop.height = Math.min(192, 16 * Math.floor(height / 16));
+      const maxCSSWidth = Math.min(100, 100 * (crop.width / crop.height) * .6);
+      for (const img of [crop,direct,mean]) img.style.width = maxCSSWidth + "%";
+      find("source").textContent = label + " " + fmtSize(photo) + " 像素。点击或拖动小图，选取细纹最密的一处。";
+      find("factor").value = "4";
+      find("phase").value = "0";
+      find("phase").max = "3";
+      setPosition((width-crop.width)/2,(height-crop.height)/2,false);
+      say("");
+      mediaState();
+    }
+    function setPosition(x, y, defer) {
+      if (!photo) return;
+      x0 = clamp(x,0,photo.width - crop.width);
+      y0 = clamp(y,0,photo.height - crop.height);
+      if (selectionRAF) cancelAnimationFrame(selectionRAF);
+      selectionRAF = 0;
+      if (defer) selectionRAF = requestAnimationFrame(updateCrop);
+      else updateCrop();
+    }
+    function updateCrop() {
+      selectionRAF = 0;
+      if (!photo) return;
+      mapCtx.fillStyle = "white";
+      mapCtx.fillRect(0,0,map.width,map.height);
+      mapCtx.drawImage(photo.src, 0, 0, map.width, map.height);
+      const x = x0 * map.width / photo.width, y = y0 * map.height / photo.height;
+      const w = crop.width * map.width / photo.width, h = crop.height * map.height / photo.height;
+      mapCtx.fillStyle = "rgba(0,20,45,.29)";
+      mapCtx.beginPath();
+      mapCtx.rect(0,0,map.width,map.height);
+      mapCtx.rect(x,y,w,h);
+      mapCtx.fill("evenodd");
+      mapCtx.strokeStyle = "#164476";
+      mapCtx.lineWidth = Math.max(1, Math.min(10, map.width/42));
+      mapCtx.strokeRect(x,y,w,h);
+      mapCtx.strokeStyle = "#ffffff";
+      mapCtx.lineWidth /= 2;
+      mapCtx.strokeRect(x,y,w,h);
+      sourceCtx.fillStyle = "#ffffff";
+      sourceCtx.fillRect(0,0,crop.width,crop.height);
+      sourceCtx.drawImage(photo.src, x0, y0, crop.width, crop.height, 0, 0, crop.width, crop.height);
+      values = sourceCtx.getImageData(0,0,crop.width,crop.height).data;
+      compute(true);
+    }
+    function compute(average) {
+      if (!photo || !values) return;
+      const m = +find("factor").value;
+      const offset = +find("phase").value;
+      const width = crop.width/m, height = crop.height/m;
+      if (average) {
+        mean.width = direct.width = width;
+        mean.height = direct.height = height;
+        meanData = meanCtx.createImageData(width,height);
+      }
+      const sampled = directCtx.createImageData(width,height);
+      const A = sampled.data, B = meanData.data;
+      let absolute = 0;
+      for (let v = 0; v < height; v++) {
+        for (let u = 0; u < width; u++) {
+          const i = 4 * (v * width + u);
+          const origin = 4 * (v * m * crop.width + u * m);
+          const j = origin + 4 * offset * (crop.width + 1);
+          if (average) {
+            let r = 0, g = 0, b = 0;
+            for (let y = 0; y < m; y++) {
+              let k = origin + 4*y*crop.width;
+              for (let x = 0; x < m; x++,k+=4) {r += values[k]; g += values[k+1]; b += values[k+2];}
+            }
+            B[i] = Math.round(r/(m*m));
+            B[i+1] = Math.round(g/(m*m));
+            B[i+2] = Math.round(b/(m*m));
+            B[i+3] = 255;
+          }
+          for (let c=0; c<3; c++) {
+            A[i+c] = values[j+c];
+            absolute += Math.abs(A[i+c]-B[i+c]);
+          }
+          A[i+3]=255;
+        }
+      }
+      directCtx.putImageData(sampled,0,0);
+      if (average) meanCtx.putImageData(meanData,0,0);
+      find("offset").textContent = String(offset);
+      find("location").textContent = "选区左上角 ("+x0+", "+y0+")。每个 "+m+" × "+m+" 像素块，直接法取块内 ("+offset+", "+offset+")，平均法用整块。";
+      find("crop-size").textContent = fmtSize(crop);
+      find("direct-size").textContent = find("mean-size").textContent = fmtSize(mean);
+      const mad = (absolute/(width*height*3)).toFixed(2);
+      find("finding").textContent = "宽高各缩为 1/"+m+"，像素数为原来的 1/"+(m*m)+"。两种输出的 RGB 平均绝对差为 "+mad+"（满量程 255）。";
+      find("method").textContent = "按 0 开始编号。缩小倍数 M = "+m+"，偏移 s = "+offset+"。输出像素 (u, v) 在直接法中取自原选区 (Mu + s, Mv + s)。平均法对该块的 "+(m*m)+" 个像素按 RGB 各自求平均并四舍五入，偏移不影响它。";
+    }
+    function pointer(event) {
+      if (!photo || (event.type === "pointermove" && !map.hasPointerCapture(event.pointerId))) return;
+      if (event.type === "pointerdown") {
+        if (!event.isPrimary || event.button !== 0) return;
+        map.setPointerCapture(event.pointerId);
+      }
+      const rect = map.getBoundingClientRect();
+      setPosition((event.clientX-rect.left)*photo.width/rect.width-crop.width/2,
+        (event.clientY-rect.top)*photo.height/rect.height-crop.height/2,true);
+    }
+    function arrows(event) {
+      const directions = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+      if (!photo || !Object.hasOwn(directions,event.key)) return;
+      event.preventDefault();
+      const [dx,dy] = directions[event.key], step = event.shiftKey ? 16 : 1;
+      setPosition(x0+dx*step,y0+dy*step,true);
+    }
+    function save() {
+      if (!photo) return;
+      if (selectionRAF) { cancelAnimationFrame(selectionRAF); updateCrop(); }
+      const version = ++pendingSave;
+      const page = document.createElement("canvas");
+      page.width = 1560; page.height = 564;
+      const g = page.getContext("2d");
+      g.fillStyle = "white";
+      g.fillRect(0,0,page.width,page.height);
+      const text = (message, x, y, size, bold = false) => {
+        g.fillStyle = "#1a3d65";
+        g.font = (bold?"bold ":"")+size+"px Microsoft YaHei, sans-serif";
+        g.fillText(message,x,y);
+      };
+      text("图像降采样实验",32,48,32,true);
+      text(photo.label+"  "+fmtSize(photo)+" 像素      选区左上角 ("+x0+", "+y0+")      缩小 "+find("factor").value+" 倍      取样偏移 "+find("phase").value,32,91,23);
+      g.imageSmoothingEnabled = false;
+      const ratio = Math.min(480/crop.width,288/crop.height), w=crop.width*ratio,h=crop.height*ratio;
+      [crop,direct,mean].forEach((canvas,i)=>{
+        const x = 32+i*510;
+        text(["原图选区","直接抽取","先做块平均"][i]+"    "+fmtSize(canvas),x,146,25,true);
+        g.drawImage(canvas,x+(480-w)/2,164+(288-h)/2,w,h);
+      });
+      text(find("finding").textContent,32,500,22);
+      text("显示时按相同视野放大。RGB 平均绝对差反映两种算法的差异，不能单独证明存在混叠。",32,538,20);
+      page.toBlob(blob => {
+        if (!active || version !== pendingSave) return;
+        if (!blob) { say("导出失败，请重试。",true); return; }
+        const a = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        urls.add(url);
+        a.href = url;
+        a.download = "图像抽样对比_"+find("factor").value+"倍.png";
+        root.append(a);
+        a.click();
+        a.remove();
+        setTimeout(()=>{ URL.revokeObjectURL(url); urls.delete(url); },15000);
+      },"image/png");
+    }
+    listen(find("open"),"click",start);
+    listen(find("shoot"),"click",capture);
+    listen(find("stop"),"click",stop);
+    listen(find("import"),"click",() => {
+      if (opening) stop();
+      find("file").click();
+    });
+    listen(find("file"),"change",importFile);
+    listen(find("clear"),"click",erase);
+    listen(find("save"),"click",save);
+    listen(find("factor"),"change",() => {
+      find("phase").max = +find("factor").value - 1;
+      find("phase").value = 0;
+      compute(true);
+    });
+    listen(find("phase"),"input",()=>compute(false));
+    listen(map,"pointerdown",pointer);
+    listen(map,"pointermove",pointer);
+    listen(map,"keydown",arrows);
+    listen(document,"visibilitychange",()=>{if(document.hidden && opening) stop();});
+    listen(window,"pagehide",()=>{if(opening) stop();});
+    function cleanup() {
+      active = false;
+      signal.abort();
+      release();
+      dropPixels();
+      for(const url of urls) URL.revokeObjectURL(url);
+      urls.clear();
+    }
+    cleanup.pause = () => { if (opening) stop(); };
+    return cleanup;
+  };
+})();
+
+</script>
+<script>
+window.mountMotion = function mountMotion(root) {
+  "use strict";
+  root.innerHTML = `
+    <style>
+      .motion-exp { --orange:#c64f1b; --reference:#0071e3; }
+      .motion-exp [hidden] { display:none !important }
+      .motion-exp .motion-grid { display:grid; grid-template-columns:minmax(145px,20%) minmax(0,1fr); gap:1rem; margin:.65rem 0; }
+      .motion-exp .motion-pad, .motion-exp .motion-chart { height:clamp(220px,32vh,330px); }
+      .motion-exp .motion-pad { box-sizing:border-box; position:relative; display:flex; align-items:center; justify-content:center; flex-direction:column; border:1.5px dashed #87a6c5; background:#eaf1fa; border-radius:9px; text-align:center; color:var(--blue); touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:ns-resize; overflow:hidden; }
+      .motion-exp .motion-pad:hover { background:#e2edfb; border-color:var(--blue) }
+      .motion-exp .motion-pad b { font-size:1.15rem; line-height:1.5; }
+      .motion-exp .motion-pad small { font-size:.91rem; }
+      .motion-exp .motion-direction { font-size:2rem; line-height:1.6 }
+      .motion-exp .motion-pad.is-live { border-color:var(--accent); background:#e7f4f2; }
+      .motion-exp .motion-pad.is-live > :not(.motion-cursor) { color:var(--accent); opacity:.58 }
+      .motion-exp .motion-cursor { position:absolute; left:0; width:100%; height:2px; transform:translateY(-1px); background:#007965; pointer-events:none; }
+      .motion-exp .motion-cursor::after { content:""; position:absolute; left:50%; top:50%; width:15px; height:15px; border:2px solid white; border-radius:50%; background:#007965; transform:translate(-50%,-50%) }
+      .motion-exp .motion-chart { background:#fbfdff; border-radius:8px; box-shadow:inset 0 0 0 1px var(--line); width:100%; min-width:0; display:block; }
+      .motion-exp .motion-options {display:flex; align-items:center; justify-content:space-between; gap:.5rem 1rem; margin:.75rem 0 .5rem; flex-wrap:wrap;}
+      .motion-exp .motion-rates { display:flex; flex-wrap:wrap; gap:.38rem; align-items:center; }
+      .motion-exp .motion-rates button { font-size:.95rem; padding:.36rem .68rem; min-height:2.18rem; }
+      .motion-exp .motion-rates button[aria-pressed=true] { background:var(--blue);color:white;border-color:var(--blue); }
+      .motion-exp .motion-legend { display:flex; flex-wrap:wrap; align-items:center; font-size:.92rem; gap:.3rem 1rem; }
+      .motion-exp .motion-legend span { color:var(--orange); display:inline-flex; gap:.35rem; align-items:center; }
+      .motion-exp .motion-legend .motion-ref {color:var(--reference);}
+      .motion-exp .motion-legend span::before { content:"";width:1.4rem; border-top:3px solid currentColor; }
+      .motion-exp .motion-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:.55rem 0; }
+      .motion-exp .motion-actions button {margin:0}
+      .motion-exp .motion-clock {margin-inline-start:auto;font-size:.94rem;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
+      .motion-exp .motion-clock.busy {color:var(--accent);font-weight:bold;}
+      .motion-exp .motion-warning {color:#804218;margin:.32rem 0;font-size:.93rem;}
+      .motion-exp .motion-compare {display:grid;grid-template-columns:repeat(5,1fr);margin:.5rem 0 .25rem;gap:.28rem;}
+      .motion-exp .motion-compare span {display:flex;align-items:baseline;justify-content:center;gap:.5rem;flex-wrap:wrap;color:var(--muted);padding:.3rem;font-size:.88rem;background:#f4f7fb;border-radius:5px;font-variant-numeric:tabular-nums;}
+      .motion-exp .motion-compare strong {color:var(--ink);font-size:1.03rem;}
+      .motion-exp .motion-compare .chosen{background:#fbece5;color:#923a18;}
+      .motion-exp .motion-compare .chosen strong{color:#923a18;}
+      .motion-exp .motion-tips {margin-top:.6rem;color:var(--muted);font-size:.89rem;}
+      .motion-exp .motion-tips p {margin:.3rem 0;}
+      .motion-exp .motion-tips summary {cursor:pointer;}
+      @media (max-width:720px) {
+        .motion-exp .motion-grid {grid-template-columns: minmax(78px,24%) minmax(0,1fr);gap:.44rem;}
+        .motion-exp .motion-chart,.motion-exp .motion-pad {height:245px;}
+        .motion-exp .motion-pad b { font-size:1rem; }
+        .motion-exp .motion-pad small { font-size:.8rem; }
+        .motion-exp .motion-direction {font-size:1.6rem;}
+        .motion-exp .motion-rates {gap:.3rem; width:100%; flex-wrap:nowrap;}
+        .motion-exp .motion-rates button {padding:.28rem .17rem; flex:1 1 0; min-width:0; font-size:.84rem;white-space:nowrap;}
+        .motion-exp .motion-rates > span {display:none;}
+        .motion-exp .motion-actions {gap:.33rem;}
+        .motion-exp .motion-actions button {padding:.46rem .5rem; font-size:.89rem;}
+        .motion-exp .motion-clock {width:100%; margin-left:0; margin-top:.35rem;}
+        .motion-exp .motion-compare span{flex-direction:column;align-items:center;gap:0;font-size:.75rem;padding:.2rem 0;}
+        .motion-exp .motion-compare strong{font-size:.86rem;}
+      }
+    </style>
+    <section class="motion-exp">
+      <div class="intro"><p class="label">实验三 · 手势采样</p><h2>你的手上下动了几次？</h2><p class="lead">按住左侧手势区，每秒上下往返约 2 次。<br class="narrow">5 秒后自动停止，松手也能结束。</p></div>
+      <div class="motion-options">
+        <div class="motion-rates" role="group" aria-label="手势采样率"><span>采样率</span></div>
+        <div class="motion-legend"><span>采样点与连线</span><span class="motion-ref" hidden>指针参考轨迹</span></div>
+      </div>
+      <div class="motion-grid">
+        <div class="motion-pad" role="group" aria-label="按住手势区并上下移动，松开停止">
+          <span class="motion-direction" aria-hidden="true">↑</span>
+          <b>手势区</b>
+          <small>按住移动</small>
+          <span class="motion-direction" aria-hidden="true">↓</span>
+          <span class="motion-cursor" hidden></span>
+        </div>
+        <canvas class="motion-chart" role="img" aria-label="手势纵向位置随时间的变化，等待记录"></canvas>
+      </div>
+      <div class="motion-actions">
+        <button type="button" data-mv="reveal" class="primary" disabled>揭晓轨迹</button>
+        <button type="button" data-mv="replay" disabled>重放</button>
+        <button type="button" data-mv="download" disabled>导出 CSV</button>
+        <button type="button" data-mv="reset" disabled>清除</button>
+        <output class="motion-clock" aria-live="off">等待手势</output>
+      </div>
+      <div class="findings" data-mv="verdict" role="status">先用 3 Hz 记录，等全班猜过再点「揭晓轨迹」。同一段动作可以反复换采样率。</div>
+      <div class="motion-compare" aria-label="各采样率下的均方根误差" hidden></div>
+      <p class="motion-warning" hidden></p>
+      <details class="motion-tips">
+        <summary>实验原理　为什么看起来手动得更慢了？</summary>
+        <p>手可能在两次采样之间已经到顶又折返。只看前后两个点，就容易少数一次转折。</p>
+        <p>假设手像正弦波一样每秒往返 2 次。按 3 Hz 采样，每次前进 2/3 个周期，和反向走 1/3 个周期留下的点完全一样。这样的样本也能对应每秒只往返 1 次的动作。</p>
+        <p>改用 30 Hz，同样的动作每个周期有 15 个采样间隔，更容易看清转折。试着重放你自己的动作再比较。蓝线由指针事件估算，只能作为参照，无法还原手在事件之间的所有细节。</p>
+      </details>
+      <details class="motion-tips">
+        <summary>怎样计算误差？导出的数据包括什么？</summary>
+        <p>手势区底部为 0%，顶部为 100%，超出区域的位置按边界计算。浏览器记录鼠标或触摸事件的时刻和高度，事件之间用直线连接，得到参考轨迹。设备本身也在采样，它无法记录手指在两个事件之间的全部细节。</p>
+        <p>比较时只取录到的完整秒。在 t = n/fₛ 的时刻从参考轨迹读取高度，保留首尾点，因此 5 秒的 3 Hz 记录有 15 个间隔、16 个点。重放展示的是刚才的同一段数据。</p>
+        <p>均方根误差用手势区高度的百分比表示。每隔 1/600 秒比较一次参考轨迹与采样折线，计算两者高度差的平方平均值并开方。误差越小，折线越贴近这次记录。手势不严格带限，直线连接也不等于理想重建。</p>
+        <p>CSV 包括本次完整的指针记录和各档位的等间隔样本。时间以按下为零点，单位为秒。采样率只标在等间隔样本上。</p>
+      </details>
+    </section>`;
+  const panel = root.querySelector(".motion-exp");
+  const get = selector => panel.querySelector(selector);
+  const pad = get(".motion-pad");
+  const cursor = get(".motion-cursor");
+  const chart = get(".motion-chart");
+  const context = chart.getContext("2d");
+  const verdict = get('[data-mv="verdict"]');
+  const revealButton = get('[data-mv="reveal"]');
+  const replayButton = get('[data-mv="replay"]');
+  const resetButton = get('[data-mv="reset"]');
+  const csvButton = get('[data-mv="download"]');
+  const warning = get(".motion-warning");
+  const clock = get(".motion-clock");
+  const compare = get(".motion-compare");
+  const legend = get(".motion-ref");
+  const testRates = [3, 5, 10, 20, 30];
+  const maxDuration = 5;
+  let fs = 3, original = [], samples = new Map(), errors = new Map(), showing = false;
+  let span = 0, pointer = null, padBounds, startMs, raf = 0, limitTimer = 0;
+  let replaying = false, replayStart = 0, replayOffset = 0, message = "";
+  const events = new AbortController();
+  const listen = (target, event, callback) => target.addEventListener(event,callback,{signal:events.signal});
+  const rateButtons = testRates.map(rate => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = rate + " Hz";
+    listen(button,"click",()=>{ fs=rate; update(); });
+    get(".motion-rates").append(button);
+    return button;
+  });
+  function valueAt(series, t) {
+    if (t <= 0) return series[0].y;
+    let first = 0, last = series.length - 1;
+    if (t >= series[last].t) return series[last].y;
+    while (last-first>1) {
+      const mid = (first+last)>>1;
+      if (series[mid].t <= t) first = mid;
+      else last = mid;
+    }
+    const a = series[first], b = series[last];
+    return a.y + (b.y-a.y)*(t-a.t)/(b.t-a.t);
+  }
+  function pick(rate, end) {
+    const count = Math.floor(end*rate+1e-8)+1;
+    return Array.from({length:count},(_,i) => ({t:i/rate, y:valueAt(original,i/rate)}));
+  }
+  function analyse() {
+    let low=100, high=0, passes=0;
+    const profile = Array.from({length:600*span},(_,i)=>{
+      const y=valueAt(original,i/600);
+      low=Math.min(low,y);
+      high=Math.max(high,y);
+      return y;
+    });
+    for (const rate of testRates) {
+      const list=pick(rate,span);
+      samples.set(rate,list);
+      const squared = profile.reduce((sum,y,i) => sum+Math.pow(y-valueAt(list,i/600),2),0);
+      errors.set(rate,Math.sqrt(squared/profile.length));
+    }
+    let lastSide=0;
+    for(const y of profile) {
+      const side=y<low+.22*(high-low)?-1:y>low+.78*(high-low)?1:0;
+      if(side!==0) {
+        if(lastSide!==0&&lastSide!==side) passes++;
+        lastSide=side;
+      }
+    }
+    const hints=[];
+    if(high-low < 15) hints.push("移动幅度较小。请按住手势区，从接近顶部划到接近底部。");
+    else if(passes < 2*span) hints.push("往返较慢时，低采样率也可能保留轮廓。试着每秒上下往返 2 次。");
+    else if(original.filter(v=>v.t<=span).length<30*span) hints.push("指针报告的点较少。提高采样率无法补回原记录已经遗漏的动作。");
+    if(span<maxDuration) hints.push("提前结束，本次取前 "+span+" 个完整秒作对照。");
+    message=hints.join(" ");
+  }
+  function stopReplay() {
+    if(replaying) cancelAnimationFrame(raf);
+    replaying=false; replayOffset=0;
+  }
+  function elapsed(now) {
+    return Math.max(0,Math.min(maxDuration,(now-startMs)/1000));
+  }
+  function shownTime(now) {
+    if(pointer!==null) return elapsed(now);
+    if(replaying) return Math.min(span,Math.max(0,(now-replayStart)/1000));
+    return replayOffset || span;
+  }
+  function paint() {
+    const now=performance.now(), t=shownTime(now);
+    const recording=pointer!==null, total=span||maxDuration;
+    const w=chart.clientWidth, h=chart.clientHeight;
+    if(!w||!h) return;
+    const dpr=Math.min(3,window.devicePixelRatio||1);
+    if(chart.width!==Math.round(w*dpr)||chart.height!==Math.round(h*dpr)) {
+      chart.width=Math.round(w*dpr); chart.height=Math.round(h*dpr);
+    }
+    context.setTransform(dpr,0,0,dpr,0,0);
+    context.clearRect(0,0,w,h);
+    const small=w<430, left=small?31:43, right=w-(small?12:20), top=29,bottom=h-32;
+    const x=v=>left+v/total*(right-left), y=v=>bottom-v/100*(bottom-top);
+    const segment=(x1,y1,x2,y2,color,weight=1)=>{
+      context.strokeStyle=color; context.lineWidth=weight; context.beginPath();
+      context.moveTo(x1,y1); context.lineTo(x2,y2); context.stroke();
+    };
+    context.font=(small?11:13)+'px "Microsoft YaHei",system-ui,sans-serif';
+    context.fillStyle="#4e657d"; context.textBaseline="middle"; context.textAlign="left";
+    context.fillText("位置（%）",6,13);
+    context.textAlign="right";context.fillText("时间（秒）",w-4,13);
+    for(let n=0;n<=100;n+=25) {
+      segment(left,y(n),right,y(n),"#d9e3ee");
+      context.fillText(String(n),left-7,y(n));
+    }
+    context.textAlign="center";
+    for(let n=0;n<=total;n++) {
+      segment(x(n),top,x(n),bottom,"#d9e3ee");
+      context.fillText(String(n),x(n),h-15);
+    }
+    if(!original.length) {
+      context.fillStyle="#627994";
+      context.font=(small?12:16)+'px "Microsoft YaHei",system-ui,sans-serif';
+      context.fillText("按住手势区开始记录",x(total/2),y(50)-14);
+      context.fillText("这里会画出采样点",x(total/2),y(50)+14);
+      return;
+    }
+    const values=recording?pick(fs,t):samples.get(fs);
+    if(!values) return;
+    const plot=(series,color,weight,markers)=>{
+      context.lineWidth=weight;context.strokeStyle=color;context.fillStyle=color;
+      context.lineJoin="round";context.lineCap="round";context.beginPath();
+      for(const v of series) {
+        if(v.t>t+1e-8) {
+          if(!markers) context.lineTo(x(t),y(valueAt(series,t)));
+          break;
+        }
+        context.lineTo(x(v.t),y(v.y));
+      }
+      context.stroke();
+      if(markers) for(const v of series) {
+        if(v.t>t+1e-8) break;
+        context.beginPath();
+        context.arc(x(v.t),y(v.y),Math.max(1.35,Math.min(4.3,(right-left)/(total*fs)*.3)),0,Math.PI*2);
+        context.fill();
+      }
+    };
+    if(showing) plot(original,"#0071e3",3.1,false);
+    plot(values,"#c64f1b",fs<20?2.15:1.4,true);
+    if(recording||replaying||replayOffset) {
+      segment(x(t),top,x(t),bottom,"#00857a",1.55);
+      clock.textContent=(recording?"记录中":replaying?"重放中":"已暂停")+"  "+t.toFixed(1)+" / "+total+" 秒";
+    }
+  }
+  function update() {
+    const recording=pointer!==null, ready=span>0;
+    rateButtons.forEach((button,i)=>button.setAttribute("aria-pressed",String(fs===testRates[i])));
+    revealButton.disabled=csvButton.disabled=replayButton.disabled=!ready;
+    resetButton.disabled=!ready&&!message&&!recording;
+    revealButton.textContent=showing?"隐藏轨迹":"揭晓轨迹";
+    replayButton.textContent=replaying?"暂停":replayOffset?"继续":"重放";
+    legend.hidden=!showing;
+    clock.classList.toggle("busy",recording||replaying);
+    clock.textContent=ready?"已取 "+span+" 秒，共 "+samples.get(fs).length+" 个点":"等待手势";
+    warning.hidden=!message; warning.textContent=message;
+    pad.classList.toggle("is-live",recording);
+    get(".motion-pad small").textContent=recording?"松开停止":ready?"按住重录":"按住移动";
+    cursor.hidden=!recording;
+    compare.hidden=!showing||!ready;
+    compare.replaceChildren();
+    if(recording) verdict.textContent="保持上下往返。橙色点每隔 "+(1000/fs).toFixed(1)+" 毫秒记录一次位置。";
+    else if(!ready) verdict.textContent="先用 "+fs+" Hz 记录，等全班猜过再点「揭晓轨迹」。同一段动作可以反复换采样率。";
+    else if(!showing) verdict.textContent="只看 "+fs+" Hz 的橙色折线，你猜这位同学上下往返了几次？点「揭晓轨迹」核对，再换一种采样率。";
+    else {
+      verdict.textContent=fs+" Hz 下，折线与参考轨迹的均方根误差为手势区高度的 "+errors.get(fs).toFixed(1)+"%。比较同一动作在五档采样率下的误差。";
+      for(const rate of testRates) {
+        const item=document.createElement("span");
+        item.append(rate+" Hz");
+        const number=document.createElement("strong");
+        number.textContent=errors.get(rate).toFixed(1)+"%";
+        item.append(number);
+        if(rate===fs) item.className="chosen";
+        compare.append(item);
+      }
+    }
+    chart.setAttribute("aria-label", "纵向位置随时间的变化。"+verdict.textContent);
+    paint();
+  }
+  function release() {
+    const id=pointer;
+    pointer=null; clearTimeout(limitTimer);cancelAnimationFrame(raf);
+    if(id!==null&&pad.hasPointerCapture(id)) pad.releasePointerCapture(id);
+  }
+  function reset() {
+    release();stopReplay();
+    original=[];samples.clear();errors.clear();span=0;message="";showing=false;
+    update();
+  }
+  function finish(time) {
+    if(pointer===null) return;
+    const last=original[original.length-1];
+    const end=Math.min(maxDuration,Math.max(last.t,time));
+    if(end>last.t) original.push({t:end,y:last.y});
+    release();
+    span=Math.floor(end);
+    if(span>0) analyse();
+    else {
+      original=[];
+      message="刚才不足 1 秒。请按住手势区持续上下移动 3 至 5 秒。";
+    }
+    update();
+  }
+  function animate() {
+    if(events.signal.aborted) return;
+    if(pointer!==null&&elapsed(performance.now())>=maxDuration) {finish(maxDuration);return;}
+    if(replaying&&shownTime(performance.now())>=span) {stopReplay();update();return;}
+    if(pointer!==null||replaying) {paint();raf=requestAnimationFrame(animate);}
+  }
+  function add(event) {
+    const y=Math.min(100,Math.max(0,(padBounds.bottom-event.clientY)*100/padBounds.height));
+    const t=elapsed(event.timeStamp);
+    const last=original[original.length-1];
+    if(last&&t<last.t) return;
+    if(last&&t===last.t) last.y=y;
+    else original.push({t,y});
+    cursor.style.top=(100-y)+"%";
+  }
+  listen(pad,"contextmenu",event=>event.preventDefault());
+  listen(pad,"pointerdown",event=>{
+    if(pointer!==null||!event.isPrimary||event.button!==0) return;
+    event.preventDefault();
+    reset();
+    pointer=event.pointerId;
+    pad.setPointerCapture(pointer);
+    padBounds=pad.getBoundingClientRect();
+    startMs=event.timeStamp;
+    add(event);update();
+    limitTimer=setTimeout(()=>finish(maxDuration),maxDuration*1000);
+    animate();
+  });
+  listen(pad,"pointermove",event=>{
+    if(event.pointerId!==pointer) return;
+    if(event.getCoalescedEvents) for(const ev of event.getCoalescedEvents()) add(ev);
+    add(event);
+  });
+  listen(pad,"pointerup",event=>{
+    if(event.pointerId!==pointer) return;
+    add(event);
+    finish(elapsed(event.timeStamp));
+  });
+  ["pointercancel","lostpointercapture"].forEach(type=>listen(pad,type,event=>{
+    if(event.pointerId===pointer) finish(elapsed(performance.now()));
+  }));
+  listen(revealButton,"click",()=>{showing=!showing;update();});
+  listen(replayButton,"click",()=>{
+    if(replaying) {
+      replayOffset=shownTime(performance.now());
+      replaying=false;cancelAnimationFrame(raf);
+    } else {
+      replaying=true;replayStart=performance.now()-replayOffset*1000;animate();
+    }
+    update();
+  });
+  listen(resetButton,"click",()=>{ fs=3;reset(); });
+  listen(csvButton,"click",()=>{
+    const rows=["数据类型,采样率_Hz,时间_s,纵向位置_手势区高度百分比"];
+    const row=v=>v.t.toFixed(8)+","+v.y.toFixed(6);
+    for(const v of original) rows.push("指针记录,,"+row(v));
+    for(const rate of testRates) for(const v of samples.get(rate)) rows.push("等间隔样本,"+rate+","+row(v));
+    const url=URL.createObjectURL(new Blob(["\uFEFF"+rows.join("\r\n")],{type:"text/csv;charset=utf-8"}));
+    const link=document.createElement("a");
+    link.href=url;link.download="手势采样_"+span+"秒.csv";panel.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+  });
+  const observer = new ResizeObserver(()=>paint());
+  observer.observe(chart);
+  const pause = () => {
+    if(pointer!==null) finish(elapsed(performance.now()));
+    if(replaying||replayOffset) {stopReplay();update();}
+  };
+  listen(window,"blur",pause);
+  function cleanup() {
+    events.abort();observer.disconnect();release();stopReplay();
+    original=[];samples.clear();errors.clear();panel.remove();
+  }
+  cleanup.pause=pause;
+  update();
+  return cleanup;
+};
+
+</script>
+<script>
+(() => {
+  "use strict";
+
+  const signal = time => Math.sin(2 * Math.PI * 3 * time);
+  const alias = time => -Math.sin(2 * Math.PI * 2 * time);
+  const rounds = value => (Math.abs(value) < 0.00005 ? 0 : value).toFixed(3);
+  const x = time => 46 + 476 * time;
+  const y = amplitude => 102 - 65 * amplitude;
+
+  function curvePath(wave) {
+    return Array.from({ length: 301 }, (_, index) => {
+      const time = index / 300;
+      return `${index === 0 ? "M" : "L"}${x(time).toFixed(2)} ${y(wave(time)).toFixed(2)}`;
+    }).join(" ");
+  }
+
+  const truePath = curvePath(signal);
+  const aliasPath = curvePath(alias);
+
+  function chartMarkup(rate) {
+    const samples = Array.from({ length: rate }, (_, index) => {
+      const time = index / rate;
+      return { index, time, value: signal(time) };
+    });
+    const chartLabel = rate === 12
+      ? "12 Hz 均匀抽样。三赫兹正弦波上分布 12 个采样点。"
+      : "5 Hz 均匀抽样。可叠加反相 2 Hz 正弦波，比较两曲线在 5 个采样点处的幅值。";
+    const amplitudeTicks = [-1, 0, 1].map(value => `
+      <path d="M46 ${y(value)} H522" stroke="${value === 0 ? "#9aaebf" : "#dbe4eb"}" />
+      <text x="37" y="${y(value) + 5}" text-anchor="end">${value}</text>`).join("");
+    const timeTicks = [0, 0.2, 0.4, 0.6, 0.8, 1].map(time => `
+      <path d="M${x(time)} 167 v5" stroke="#889cab" />
+      <text x="${x(time)}" y="189" text-anchor="middle">${time.toFixed(1)}</text>`).join("");
+    const markers = samples.map(({ index, time, value }) => `
+      <g data-sampling-point="${index}" visibility="hidden">
+        <line x1="${x(time)}" y1="102" x2="${x(time)}" y2="${y(value)}" stroke="#006f63" stroke-width="1.8" opacity=".66"/>
+        <circle cx="${x(time)}" cy="${y(value)}" r="4.25" fill="#006f63" stroke="#fff" stroke-width="1.3">
+          <title>n = ${index}，t = ${time.toFixed(3)} s，x[n] = ${rounds(value)}</title>
+        </circle>
+      </g>`).join("");
+    const tableRows = samples.map(({ index, time, value }) => `
+      <tr><td>${index}</td><td>${time.toFixed(3)}</td><td>${rounds(value)}</td>${rate === 5 ? `<td>${rounds(alias(time))}</td>` : ""}</tr>`).join("");
+
+    return `<figure class="sampling-figure" data-sampling-rate="${rate}">
+      <figcaption><strong>${rate} Hz 采样</strong><span>间隔 ${rate === 12 ? "1/12" : "1/5"} 秒</span></figcaption>
+      <svg class="sampling-svg" viewBox="0 0 550 222" role="img" aria-label="${chartLabel}">
+        <g font-family="system-ui, Microsoft YaHei, sans-serif" font-size="15" fill="#314f6b">
+          <text x="45" y="18" font-weight="650">幅值</text>
+          ${amplitudeTicks}
+          ${timeTicks}
+          <path d="M46 37 V167 H522" stroke="#889cab" fill="none"/>
+          <text x="522" y="211" text-anchor="end">时间（秒）</text>
+          <path d="${truePath}" stroke="#0071e3" stroke-width="2.25" fill="none"/>
+          ${rate === 5 ? `<path d="${aliasPath}" stroke="#b64728" stroke-width="2.25" stroke-dasharray="6 5" fill="none" data-sampling-alias visibility="hidden"/>` : ""}
+          <line x1="${x(0)}" y1="35" x2="${x(0)}" y2="170" stroke="#8494a3" stroke-dasharray="3 4" data-sampling-cursor visibility="hidden"/>
+          ${markers}
+        </g>
+      </svg>
+      <p class="sampling-readout"><strong data-sampling-count>0 / ${rate} 点</strong><span data-sampling-value>等待第一个采样点</span></p>
+      <details class="details">
+        <summary>查看 ${rate} Hz 样本值</summary>
+        <div class="sampling-table">
+          <table>
+            <caption>0 ≤ t &lt; 1 秒，各值取三位小数</caption>
+            <thead><tr><th scope="col">n</th><th scope="col">t（秒）</th><th scope="col">3 Hz 样值</th>${rate === 5 ? '<th scope="col">反相 2 Hz 样值</th>' : ""}</tr></thead>
+            <tbody>${tableRows}</tbody>
+          </table>
+        </div>
+      </details>
+    </figure>`;
+  }
+
+  window.experiments ??= {};
+  window.experiments.sampling = function mountSamplingAnimation(root) {
+    root.innerHTML = `
+      <style>
+        .sampling-animation .sampling-controls label { align-items: center; display: inline-flex; gap: .35rem; }
+        .sampling-animation select {
+          background: #fff;
+          color: #1d1d1f;
+          border: 1px solid #a6b8c6;
+          border-radius: .35rem;
+          font: inherit;
+          padding: .32em .4em;
+        }
+        .sampling-animation input[type="checkbox"] { accent-color: #0071e3; block-size: 1.05em; inline-size: 1.05em; }
+        .sampling-animation .sampling-legend { align-items: center; color: #64646a; display: flex; flex-wrap: wrap; gap: .35rem .8rem; margin-top: .38rem; font-size: .86rem; }
+        .sampling-animation [data-sampling-alias-legend] { color: #b64728; }
+        .sampling-animation .sampling-clock { color: #1d1d1f; font-variant-numeric: tabular-nums; font-weight: 700; }
+        .sampling-animation .sampling-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+        .sampling-animation .sampling-grid[data-sampling-view="slow"] { grid-template-columns: minmax(0, 1fr); }
+        .sampling-animation .sampling-grid[data-sampling-view="slow"] .sampling-svg { max-height: 255px; }
+        .sampling-animation .sampling-figure { background: #f9fbfc; border: 1px solid #cfdae5; border-radius: .45rem; margin: 0; padding: .55rem .62rem; min-width: 0; }
+        .sampling-animation .sampling-figure figcaption, .sampling-animation .sampling-readout {
+          display: flex; flex-wrap: wrap; align-items: baseline; gap: .14rem .64rem;
+        }
+        .sampling-animation .sampling-figure figcaption span { color: #64646a; font-size: .85rem; }
+        .sampling-animation .sampling-figure figcaption strong { color: #1d1d1f; }
+        .sampling-animation .sampling-svg { display: block; width: 100%; height: auto; margin-inline: auto; }
+        .sampling-animation .sampling-readout { font-size: .86rem; margin: .16rem 0 .34rem; font-variant-numeric: tabular-nums; }
+        .sampling-animation .sampling-readout strong { color: #006f63; }
+        .sampling-animation .sampling-figure details { margin-top: .24rem; }
+        .sampling-animation summary { cursor: pointer; }
+        .sampling-animation .sampling-table { margin-top: .45rem; overflow: auto; }
+        .sampling-animation table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; text-align: right; }
+        .sampling-animation caption { color: #64646a; text-align: left; }
+        .sampling-animation th, .sampling-animation td { border-bottom: 1px solid #dce5ed; padding: .2rem .35rem; }
+        .sampling-animation th { background: #edf3fa; color: #1d1d1f; }
+        @media (max-width: 720px) {
+          .sampling-animation .sampling-grid { grid-template-columns: minmax(0, 1fr); }
+          .sampling-animation .sampling-controls label { min-height: 44px; }
+        }
+      </style>
+      <section class="sampling-animation">
+        <div class="intro"><p class="label">抽样定理</p><h2>一条波形，两种采样率</h2><p class="lead">对 3 Hz 正弦波每秒采 12 个点或 5 个点。<br class="narrow">哪组样点也能落在另一条曲线上？</p></div>
+        <div class="controls sampling-controls">
+          <button class="primary" type="button" data-sampling-play>开始动画</button>
+          <button type="button" data-sampling-restart>重新开始</button>
+          <label>速度
+            <select data-sampling-speed>
+              <option value="0.2" selected>慢放 1/5 倍</option>
+              <option value="1">原速 1 倍</option>
+            </select>
+          </label>
+          <button type="button" data-sampling-view-button aria-pressed="false">只看 5 Hz</button>
+          <label><input type="checkbox" data-sampling-overlay>叠加反相 2 Hz</label>
+        </div>
+        <div class="sampling-legend">
+          <span class="sampling-clock" data-sampling-clock>信号时间 0.000 秒</span>
+          <span data-sampling-status role="status">等待开始</span>
+          <span>蓝实线：3 Hz 正弦波</span>
+          <span data-sampling-alias-legend hidden>橙虚线：反相 2 Hz 正弦波</span>
+        </div>
+        <div class="viz sampling-grid" data-sampling-view="both">
+          ${chartMarkup(12)}
+          ${chartMarkup(5)}
+        </div>
+        <p class="result" data-sampling-explanation hidden>在 5 Hz 的采样时刻，两条曲线逐点相等。因为 3 − 5 = −2 Hz，故 sin(2π·3n/5) = −sin(2π·2n/5)。采样点之间仍能看到两条曲线的差异。</p>
+        <details class="theory-notes"><summary>实验原理　为什么每秒采 5 个点会混叠？</summary><p>对于最高频率为 B 的带限低通信号，等间隔采样时取 fₛ &gt; 2B，频谱副本就不会重叠。理想条件下，完整的样本序列足以重建原信号。</p><p>这里 B = 3 Hz。每秒采 12 个点，超过 6 Hz 的门槛。改成 5 个点时，3 Hz 超过了采样率的一半，也就是 2.5 Hz。试着叠加反相的 2 Hz 曲线，看看它是否也穿过全部 5 个样点。</p><p>两幅图都展示 0 ≤ t &lt; 1 秒内的样点，不把下一秒的起点重复算入。</p></details>
+      </section>`;
+
+    const query = selector => root.querySelector(selector);
+    const play = query("[data-sampling-play]");
+    const restart = query("[data-sampling-restart]");
+    const speed = query("[data-sampling-speed]");
+    const view = query("[data-sampling-view-button]");
+    const toggleAlias = query("[data-sampling-overlay]");
+    const clock = query("[data-sampling-clock]");
+    const status = query("[data-sampling-status]");
+    const aliasLine = query("[data-sampling-alias]");
+    const aliasLegend = query("[data-sampling-alias-legend]");
+    const explanation = query("[data-sampling-explanation]");
+    const grid = query(".sampling-grid");
+    const listeners = new AbortController();
+    const listen = { signal: listeners.signal };
+    const charts = Array.from(root.querySelectorAll("[data-sampling-rate]")).map(figure => ({
+      figure,
+      rate: Number(figure.dataset.samplingRate),
+      points: Array.from(figure.querySelectorAll("[data-sampling-point]")),
+      count: figure.querySelector("[data-sampling-count]"),
+      value: figure.querySelector("[data-sampling-value]"),
+      cursor: figure.querySelector("[data-sampling-cursor]"),
+      lastCount: 0
+    }));
+    const playLabels = {
+      ready: ["开始动画", "等待开始"],
+      running: ["暂停", "正在抽样"],
+      paused: ["继续", "已暂停"],
+      done: ["再播放一次", "一秒采样完成"]
+    };
+    let state = "ready";
+    let time = 0;
+    let frame = 0;
+    let lastTimestamp = null;
+
+    function renderSamples() {
+      clock.textContent = `信号时间 ${time.toFixed(3)} 秒`;
+      charts.forEach(chart => {
+        const count = state === "ready" ? 0 : Math.min(chart.rate, Math.floor(time * chart.rate + 1e-9) + 1);
+        if (count !== chart.lastCount) {
+          chart.points.forEach((marker, index) => marker.setAttribute("visibility", index < count ? "visible" : "hidden"));
+          chart.count.textContent = `${count} / ${chart.rate} 点`;
+          const index = count - 1;
+          const t = index / chart.rate;
+          chart.value.textContent = count
+            ? `n = ${index} · t = ${t.toFixed(3)} s · x[n] = ${rounds(signal(t))}` : "等待第一个采样点";
+          chart.lastCount = count;
+        }
+        if (state !== "ready") {
+          chart.cursor.setAttribute("visibility", "visible");
+          chart.cursor.setAttribute("x1", x(time));
+          chart.cursor.setAttribute("x2", x(time));
+        }
+      });
+    }
+
+    function changeState(next) {
+      state = next;
+      const [label, message] = playLabels[next];
+      play.textContent = label;
+      status.textContent = message;
+    }
+
+    function advance(timestamp) {
+      if (state !== "running") return;
+      if (lastTimestamp !== null) {
+        time = Math.min(1, time + (timestamp - lastTimestamp) * Number(speed.value) / 1000);
+      }
+      lastTimestamp = timestamp;
+      if (time >= 1) changeState("done");
+      renderSamples();
+      if (state === "running") frame = requestAnimationFrame(advance);
+    }
+
+    function start(reset) {
+      cancelAnimationFrame(frame);
+      if (reset) time = 0;
+      lastTimestamp = null;
+      changeState("running");
+      renderSamples();
+      frame = requestAnimationFrame(advance);
+    }
+
+    play.addEventListener("click", () => {
+      if (state === "running") {
+        cancelAnimationFrame(frame);
+        changeState("paused");
+      } else {
+        start(state !== "paused");
+      }
+    }, listen);
+    restart.addEventListener("click", () => start(true), listen);
+    view.addEventListener("click", () => {
+      const slowOnly = view.getAttribute("aria-pressed") === "false";
+      view.setAttribute("aria-pressed", String(slowOnly));
+      view.textContent = slowOnly ? "并排比较" : "只看 5 Hz";
+      grid.dataset.samplingView = slowOnly ? "slow" : "both";
+      charts[0].figure.hidden = slowOnly;
+    }, listen);
+    toggleAlias.addEventListener("change", () => {
+      const visible = toggleAlias.checked;
+      aliasLine.setAttribute("visibility", visible ? "visible" : "hidden");
+      aliasLegend.hidden = !visible;
+      explanation.hidden = !visible;
+    }, listen);
+    return function cleanup() {
+      cancelAnimationFrame(frame);
+      listeners.abort();
+    };
+  };
+})();
+
+</script>
+<script>
+(() => {
+"use strict";
+const $ = s=>document.querySelector(s);
+// Static illustration. Only a change in canvas size triggers a new drawing.
+const painting=new ResizeObserver(items=>{for(const item of items)illustrate(item.target)});
+function watchArt(canvas){painting.observe(canvas);illustrate(canvas)}
+function illustrate(canvas){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!w||!h)return;
+  const d=Math.max(1.5,Math.min(3,devicePixelRatio||1));
+  const W=Math.round(w*d),H=Math.round(h*d);
+  if(canvas.dataset.done===W+'x'+H)return;
+  canvas.dataset.done=W+'x'+H;
+  canvas.width=W;canvas.height=H;
+  const g=canvas.getContext('2d');
+  g.scale(d,d);
+  const {sin,cos,exp,PI}=Math,tau=PI*2;
+  const grad=g.createLinearGradient(0,0,w,0);
+  const grid=canvas.dataset.art==='grid';
+  const palette=grid?['#12d2cd','#04b5cb','#0080ed','#1945eb','#5852f5','#8651e9','#f180da']:
+    ['#26dcf6','#04baff','#0075ff','#1332f8','#6434f7','#be4ef2','#ff8edc'];
+  palette.forEach((v,i)=>grad.addColorStop(i/6,v));
+  g.fillStyle=g.strokeStyle=grad;
+  if(grid){
+    const n=Math.round(Math.min(195,w/5)),m=Math.round(n*.45);
+    for(let j=0;j<m;j++){
+      const z=j/(m-1)-.5;
+      g.globalAlpha=.76+.45*z;
+      g.beginPath();
+      for(let i=0;i<n;i++){
+        const u=i/(n-1)-.5;
+        const x=w*(.48+u*(.90+.10*z)+z*.07);
+        const height=.23*cos(9*u+z*4+.8)+.12*sin(16*u-3.9*z)+.10*cos(5*u+z*2.5);
+        const y=h*(.50+.31*z-height*.79*cos(PI*u));
+        const r=.25+(w/n)*(.21+.1*z)*Math.pow(Math.max(0,cos(PI*u)),.43);
+        g.moveTo(x+r,y);g.arc(x,y,r,0,tau)
+      }
+      g.fill()
+    }
+  }else{
+    const count=Math.max(52,Math.min(104,w/11|0));
+    const steps=Math.max(530,Math.min(1320,w|0));
+    const band=(n,alpha,thickness,fn)=>{
+      for(let j=0;j<=n;j++){
+        const t=j/n;
+        g.lineWidth=thickness*(.78+.45*Math.pow(Math.cos(t*PI),6));g.globalAlpha=alpha*(.65+.35*cos(t*PI)**4);
+        g.beginPath();
+        for(let i=0;i<=steps;i++){
+          const u=i/steps, v=(u-.5)*2;
+          const y=h*(.5+fn(v,t)*(.97-.25*v*v)*exp(-2.1*v*v));
+          if(i===0)g.moveTo(0,y);else g.lineTo(u*w,y);
+        }
+        g.stroke();
+      }
+    };
+    const main=(v,t)=>.41*sin(7.8*v+1.35-4.25*t+1.1*sin(4.7*v-.4)+.45*sin(8.5*v+t*3))*cos(1.9*v-.8*t+.3)+.085*sin(14*v+2.2*t+2.1)+.036*cos(11*v+2*t);
+    const fine=(v,t)=>.275*sin(10.6*v+2.8*t+.85*sin(6*v)-.8)+.076*cos(13*v-3*t+.8);
+    band(count*.68|0,.31,.73,fine);
+    band(count,.83,w>700?.91:.77,main);
+    band(count*.32|0,.42,.72,(v,t)=>.22*cos(v*8-2*t+.67*sin(v*11))+.086*sin(16*v+1.8*t+.8));
+  }
+  g.globalAlpha=1;
+  g.globalCompositeOperation='destination-in';
+  const veil=g.createLinearGradient(0,0,w,0);
+  [0,.06,.16,.29,.71,.84,.94,1].forEach((x,i)=>veil.addColorStop(x,'rgba(0,0,0,'+[0,.23,.83,1,1,.83,.23,0][i]+')'));
+  g.fillStyle=veil;g.fillRect(0,0,w,h);
+}
+
+
+const entries = {audio:window.mountAudio,photo:window.mountPhoto,motion:window.mountMotion,theory:window.experiments.sampling};
+const active = new Map();
+const tabs = [...document.querySelectorAll('#nav button[role=tab]')];
+let key = '';
+function pause(){
+  const cleanup=active.get(key);
+  if (key==='theory') {
+    const play=$('#theory [data-sampling-play]');
+    if (play?.textContent.trim()==='暂停') play.click();
+  } else if (cleanup?.pause) cleanup.pause();
+  else if (cleanup) {cleanup(); active.delete(key); $('#'+key).replaceChildren();}
+}
+function show(which,focus=false){
+  if(!Object.hasOwn(entries,which))which='audio';
+  if(key!==which){
+    pause();
+    key=which;
+    for(const tab of tabs){
+      const id=tab.getAttribute('aria-controls'),vis=id===key;
+      tab.setAttribute('aria-selected',String(vis));tab.tabIndex=vis?0:-1;
+      $('#'+id).hidden=!vis;
+    }
+    $('#warning').hidden=!!navigator.mediaDevices?.getUserMedia||!['photo','audio'].includes(key);
+    if(!active.has(key)){active.set(key,entries[key]($('#'+key)));const art=$('#'+key+' .art');if(art)watchArt(art)}
+    window.dispatchEvent(new Event('resize'));
+  }
+  if(focus)$('#tab-'+key).focus();
+}
+tabs.forEach((tab,j)=>{
+  const open=()=>{
+    const id=tab.getAttribute('aria-controls');
+    if(location.hash!=='#'+id)try{history.replaceState(null,'','#'+id)}catch{}
+    show(id,true);window.scrollTo(0,0)
+  };
+  tab.addEventListener('click',open);
+  tab.addEventListener('keydown',e=>{
+     const i={ArrowRight:(j+1)%4,ArrowLeft:(j+3)%4,Home:0,End:3}[e.key];
+     if(Number.isInteger(i)){e.preventDefault();tabs[i].click()}
+  });
+});
+function discard(){
+  painting.disconnect();
+  for(const [id,close] of active){if(typeof close==='function')close();$('#'+id).replaceChildren()}
+  active.clear();key='';
+}
+$('#resetAll').onclick=()=>{pause();$('#erase').showModal()};
+$('#confirmed').onclick=()=>{const where=key;discard();show(where);};
+$('#help').onclick=()=>{pause();$('#guide').showModal()};
+$('#target').onclick=()=>{
+  pause();
+  const el=$('#stripes');el.replaceChildren();
+  for(const k of [18,36,54,90]){
+    const f=document.createElement('figure'),cap=document.createElement('figcaption'),cn=document.createElement('canvas');
+    cn.width=2160;cn.height=440;
+    const ctx=cn.getContext('2d');
+    ctx.fillStyle='white';ctx.fillRect(0,0,cn.width,cn.height);ctx.fillStyle='black';
+    for (let i=0;i<k;i++)ctx.fillRect(i*cn.width/k,0,cn.width/(2*k),cn.height);
+    cap.textContent=k+' 个黑白周期';f.append(cn,cap);el.append(f);
+  }
+  $('#sheet').showModal();
+};
+if(location.protocol==='file:')$('#offline').hidden=true;else $('#offline').onclick=()=>{const a=document.createElement('a');a.href='./index.html';a.download='抽样实验室.html';document.body.append(a);a.click();a.remove()};
+$('#print').onclick=()=>window.print();
+if(!document.fullscreenEnabled)$('#fullscreen').hidden=true;
+$('#fullscreen').onclick=async()=>{
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+  catch{$('#fullscreen').textContent='请按 F11 全屏'}
+};
+document.addEventListener('fullscreenchange',()=>{const a=$('#fullscreen');a.title=document.fullscreenElement?'退出全屏':'全屏演示';a.setAttribute('aria-label',a.title);a.setAttribute('aria-pressed',String(!!document.fullscreenElement))});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.addEventListener('pagehide',discard);
+window.addEventListener('pageshow',()=>{if(!key)show(location.hash.slice(1))});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+})();
+
+</script>
+
+
+</body></html>
