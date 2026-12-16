@@ -235,9 +235,71 @@ body .lab .miclab>details>summary:hover{color:var(--blue)}
   #stripes canvas{width:100%;height:48mm}
   #stripes figcaption{font-size:10pt}
 }
+#study{width:min(100%,970px);margin:auto;padding-top:34px}
+#study .switch{display:flex;gap:4px;background:#f2f3f6;padding:4px;border-radius:32px;justify-content:center;width:fit-content;max-width:100%;margin:auto}
+#study .switch button{color:#474749;background:none;line-height:1.4;padding:8px 25px;min-height:38px}
+#study .switch button[aria-pressed=true]{background:white;color:#171719;box-shadow:0 1px 5px #17233d1f;font-weight:650}
+#study .intro{padding:22px 0 18px}
+#study .intro h2{font-size:clamp(28px,3.2vw,44px)}
+#study .parameters,#study .parameters label,#study .footstudy{display:flex;align-items:center;justify-content:center;gap:12px 30px;flex-wrap:wrap}
+#study .parameters label{gap:9px;color:var(--muted);font-size:15px}
+#study select{padding:10px 29px 10px 14px;border:1px solid #dadce0;background:white;border-radius:13px;font-size:15px;max-width:100%}
+#exhibit{margin:30px auto 0}
+#exhibit figcaption{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 8px;font-size:16px;gap:6px;flex-wrap:wrap}
+#exhibit .bars{display:grid;grid-template-columns:repeat(50,minmax(0,1fr));gap:clamp(1px,.23vw,4px);height:42px}
+#exhibit i{display:block;border-radius:4px;background:#e9eaf0}
+#exhibit .b0 .v1{background:#d66028}
+#exhibit .b1 .v1{background:#0071e3}
+.scale{display:flex;justify-content:space-between;margin-top:8px;color:var(--muted);font-size:13px}
+#study .under{font-size:14px;color:var(--muted);text-align:center;margin:14px 0 20px;line-height:1.6}
+#report{background:#f5f5f7;padding:18px 24px;line-height:1.75;font-size:17px;border-radius:19px;text-wrap:pretty}
+#study a{color:var(--blue);text-decoration:none}
+#study a:hover{text-decoration:underline}
+#study .footstudy{margin:18px auto 24px;font-size:15px}
+#study .footstudy button{background:#0071e3;color:#fff;padding:9px 20px}
+#study .footstudy button:hover{background:#065eb7}
+#study .source-note{color:var(--muted);font-size:14px;line-height:1.7}
+#study .how{border-top:1px solid var(--rule);margin:0 auto 8px}
+#study .how summary{padding:19px 0;font-size:17px}
+.stripe-set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.stripe-set canvas{width:100%;height:145px;border-radius:10px;display:block;image-rendering:pixelated}
+#study .ink{display:grid;grid-template-columns:minmax(0,3fr) minmax(192px,1fr);align-items:center;gap:25px}
+#study .ink canvas{display:block;width:100%}
+#study .readings{display:grid;gap:3px;color:var(--muted);font-size:14px}
+#study .readings b{color:#1d1d1f;font-size:24px;letter-spacing:-.025em;margin-bottom:10px}
+.bluekey{color:#0062c4}.orangekey{color:#b7450c}
+@media(min-width:761px) and (max-width:980px){#nav [role=tablist]{gap:16px}.mast{gap:6px}.mast h1{font-size:17px}}
+@media(max-width:760px){
+ #nav button{font-size:clamp(11px,3.45vw,14px)}
+ #study{padding-top:22px}
+ #study .switch{gap:2px}
+ #study .switch button{font-size:14px;padding:7px clamp(9px,3vw,18px);min-height:36px}
+ #study .intro{padding:15px 0 19px}
+ #study .intro h2{font-size:clamp(23px,6.3vw,35px);line-height:1.3}
+ #study .parameters{gap:10px;flex-wrap:wrap}
+ #study .parameters label{flex-direction:column;gap:4px;font-size:13px}
+ #study select{padding:7px 12px;font-size:14px}
+ #exhibit{margin:20px auto 0}
+ #exhibit .bars{height:33px;gap:1.5px}
+ #exhibit i{border-radius:1.8px}
+ #exhibit figcaption{font-size:15px;margin:10px 0 6px}
+ #report{font-size:15px;padding:14px 16px}
+ #study .under{font-size:13px;margin:12px 0 17px}
+ #study .footstudy{gap:20px;margin:16px auto 20px;font-size:14px}
+ .stripe-set{grid-template-columns:1fr;gap:6px}
+ .stripe-set canvas{height:56px;border-radius:6px}
+ #study .ink{grid-template-columns:1fr;gap:14px}
+ #study .readings{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;text-align:center;grid-auto-flow:column;font-size:12px}
+ #study .readings b{font-size:clamp(13px,3.8vw,18px);margin:2px 0}
+ #study .readings span:last-of-type{font-size:0}
+ #study .readings span:last-of-type:after{content:'位置数';font-size:12px}
+ #study .source-note{font-size:13px}
+}
+@media(max-width:370px){#study .switch button{font-size:13px}#study select{padding:6px 8px;font-size:13px}}
+
 </style></head>
 <body>
-<header id="banner"><div class="strip mast"><h1><svg aria-hidden="true" width="29" height="29" viewBox="0 0 29 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M2 12v4m5-9v14M12 3v22m5-17v12m5-15v18m5-11v4"/></svg>抽样实验室</h1><nav id="nav"><div role="tablist" aria-label="实验选择"><button aria-selected="true" id="tab-audio" role="tab" aria-controls="audio">声音采样</button><button aria-selected="false" id="tab-photo" role="tab" aria-controls="photo">图像采样</button><button aria-selected="false" id="tab-motion" role="tab" aria-controls="motion">手势采样</button><button aria-selected="false" id="tab-theory" role="tab" aria-controls="theory">抽样原理</button></div></nav><div class="tools"><button id="help"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14"/></svg>课堂指南</button><button id="fullscreen" title="全屏演示" aria-label="全屏演示"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5"/></svg></button></div></div></header>
+<header id="banner"><div class="strip mast"><h1><svg aria-hidden="true" width="29" height="29" viewBox="0 0 29 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M2 12v4m5-9v14M12 3v22m5-17v12m5-15v18m5-11v4"/></svg>抽样实验室</h1><nav id="nav"><div role="tablist" aria-label="实验选择"><button aria-selected="true" id="tab-audio" role="tab" aria-controls="audio">声音采样</button><button aria-selected="false" id="tab-photo" role="tab" aria-controls="photo">图像采样</button><button aria-selected="false" id="tab-motion" role="tab" aria-controls="motion">手势采样</button><button aria-selected="false" id="tab-theory" role="tab" aria-controls="theory">抽样原理</button><button aria-selected="false" id="tab-study" role="tab" aria-controls="study">论文仿真</button></div></nav><div class="tools"><button id="help"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14"/></svg>课堂指南</button><button id="fullscreen" title="全屏演示" aria-label="全屏演示"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5"/></svg></button></div></div></header>
 <noscript><p class="strip">请用支持 JavaScript 的 Chrome 或 Edge 浏览器打开。</p></noscript>
 <p class="strip" id="warning" role="alert" hidden>此窗口无法直接请求麦克风或相机。请用 Chrome 或 Edge 打开本地 HTML，或导入已有录音和照片。</p>
 <main class="strip">
@@ -245,13 +307,13 @@ body .lab .miclab>details>summary:hover{color:var(--blue)}
 <section class="lab" role="tabpanel" aria-labelledby="tab-photo" id="photo" hidden></section>
 <section class="lab" role="tabpanel" aria-labelledby="tab-motion" id="motion" hidden></section>
 <section class="lab" role="tabpanel" aria-labelledby="tab-theory" id="theory" hidden></section>
-</main>
+<section class="lab" role="tabpanel" aria-labelledby="tab-study" id="study" hidden></section></main>
 <footer id="helpbar"><div class="strip foot"><p><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><rect x="5" y="10" width="14" height="11" rx="2.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>实验数据仅在本机处理，刷新后清空。</p><div class="links"><button id="offline"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>下载离线版</button><button id="target">实验条纹纸</button><button id="resetAll">清空数据</button></div></div></footer>
 <dialog id="guide"><h2>课堂指南</h2>
 <ol><li><b>现场录音</b>　让同学先拉长“嘶”音，再说“四是四，十是十”。比较两种降采样结果。哪一路的齿音变化最明显？换一个人，用“啊”再试一次。</li>
 <li><b>拍照取样</b>　对准格子纸、细条纹衣物或百叶窗拍一张照片。在细纹处移动选区，改变取样位置，观察哪张缩略图的条纹变化最大。</li>
 <li><b>手势采样</b>　请一名同学按住画板，快速上下移动。让其他同学根据稀疏的样本猜他画了几次波，再揭晓动作轨迹。</li>
-<li><b>抽样原理</b>　用已知频率的正弦波解释混叠。这里使用数学示例，三个现场实验使用你提供的输入。</li></ol>
+<li><b>抽样原理</b>　用已知频率的正弦波解释混叠。三个现场实验采用你的输入，论文仿真使用合成信号。</li><li><b>论文仿真</b>　每组都可以改动条件，再导出结果。试着让同学先预测假条纹消失的条件，或比较 25 Hz 和 100 Hz 的笔迹。</li></ol>
 <p><b>设备权限</b>　征得参与者同意后再开始。请用系统浏览器打开网页，并在浏览器提示时允许使用相应设备。若权限受限，直接导入手机在现场录下的音频或拍摄的照片。</p>
 <p class="minor">录音、照片和手势轨迹都由本机浏览器处理，不会上传。分享投影时请避开个人信息。关闭页面前可分别导出音频、图片和轨迹数据。</p>
 <form method="dialog"><button class="primary">返回实验</button></form></dialog>
@@ -1908,7 +1970,176 @@ function illustrate(canvas){
 }
 
 
-const entries = {audio:window.mountAudio,photo:window.mountPhoto,motion:window.mountMotion,theory:window.experiments.sampling};
+/* 灰度条纹和笔迹的确定性数值实验。Node 和网页使用相同的计算代码。 */
+const LabModel=(()=>{
+  const tau=2*Math.PI,{sin,cos,abs,round,hypot}=Math;
+  const array=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
+  function stripe(f){
+    const N=128,ref=array(N,i=>128+60*cos(tau*32*i/N));
+    // 在 512 列原图每四列保留一列。各行相同，二维 DFT 只需计算频率 v=0 处。
+    const raw=ref.map((v,i)=>v+36*cos(tau*f*(4*i)/512));
+    const coeff=array(N,k=>raw.reduce(([a,b],v,i)=>[a+v*cos(tau*k*i/N)/N,b-v*sin(tau*k*i/N)/N],[0,0]));
+    const m=coeff.slice(0,65).map(([a,b])=>2*hypot(a,b));
+    const main=m.indexOf(Math.max(...m.slice(1)),1);
+    const d=m.map((v,k)=>m[k-1]+m[k+1]-2*v);
+    let peak=0;
+    for(let j=2;j<main;j++)if(d[j]<-10&&d[j-1]>0&&d[j+1]>0&&(!peak||m[j]>m[peak]))peak=j;
+    const fixed=coeff.slice();
+    if(peak)for(const k of [peak,N-peak]){
+      // 频域 3×3 均值含中心点，纵向上下邻行均为 0。
+      fixed[k]=[0,1].map(b=>(coeff[k-1][b]+coeff[k][b]+coeff[k+1][b])/9);
+    }
+    const post=peak?array(N,i=>fixed.reduce((a,[r,s],k)=>a+r*cos(tau*k*i/N)-s*sin(tau*k*i/N),0)):raw.slice();
+    const err=v=>Math.sqrt(v.reduce((a,x,i)=>a+(x-ref[i])**2,0)/N);
+    const before=err(raw),after=err(post);
+    return {f,peak,ref,raw,post,before,after,drop:100*(1-after/before),main};
+  }
+  const curve=t=>{const u=tau*t;return [40+540*t+17*sin(6*u+.3)+11*cos(13*u),120+50*sin(6*u)+17*sin(13*u+.4)+7*sin(18*u)]};
+  function axis(y,linear){
+    const n=y.length-1,d=y.slice(1).map((x,i)=>x-y[i]);
+    function edge(a,b){
+      const q=(3*a-b)/2;
+      return q*a<=0?0:a*b<0&&abs(q)>3*abs(a)?3*a:q;
+    }
+    const s=array(n+1,j=>{
+      if(j===0)return edge(d[0],d[1]);
+      if(j===n)return edge(d[n-1],d[n-2]);
+      const a=d[j-1],b=d[j];return a*b<=0?0:2*a*b/(a+b);
+    });
+    return t=>{
+      const j=Math.min(n-1,Math.floor(t*n)),u=t*n-j;
+      if(linear)return y[j]+u*d[j];
+      return y[j]+u*(s[j]+u*(3*d[j]-2*s[j]-s[j+1]+u*(s[j]+s[j+1]-2*d[j])));
+    };
+  }
+  function fit(points,linear=false){
+    const [x,y]=[0,1].map(k=>axis(points.map(v=>v[k]),linear));
+    return t=>[x(t),y(t)];
+  }
+  const series=(n,fn)=>array(n+1,i=>fn(i/n));
+  const grid=v=>[...new Set(v.map(([x,y])=>round(y)*640+round(x)))].map(k=>[k%640,Math.floor(k/640)]);
+  const base=series(100,curve);
+  let ideal,ink;
+  function pen(rate,linear=false){
+    ideal??=series(15000,curve);ink??=grid(ideal);
+    const nodes=rate===75?series(75,fit(base)):base.filter((_,i)=>i%(100/rate)===0);
+    const path=series(15000,fit(nodes,linear)),dots=grid(path);
+    let sum=0,hits=0;
+    for(const [x,y] of dots){
+      let min=Infinity;
+      for(let j=0;j<ink.length;j++){
+        const a=x-ink[j][0],b=y-ink[j][1],ss=a*a+b*b;
+        if(ss<min)min=ss;
+        if(!min)break;
+      }
+      sum+=Math.sqrt(min);if(!min)hits++;
+    }
+    const rmse=Math.sqrt(path.reduce((s,v,i)=>s+(v[0]-ideal[i][0])**2+(v[1]-ideal[i][1])**2,0)/ideal.length);
+    return {rate,method:linear?'线性':'PCHIP',nodes,ref:ideal.filter((_,i)=>i%10===0),path:path.filter((_,i)=>i%10===0),mean:sum/dots.length,overlap:100*hits/dots.length,rmse};
+  }
+  return {stripe,pen,rates:[25,50,75,100],freq:[120,120.25,120.5,96]};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=LabModel;
+
+const VAD_RESULTS=[{"name":"5 kHz 纯音","branch":"直接抽取","mode":0,"bits":"11111111111111111111111111111111111111111111111111","count":50,"peak":-6.0204},{"name":"5 kHz 纯音","branch":"直接抽取","mode":1,"bits":"11111111111111111111111111111111111111111111111111","count":50,"peak":-6.0204},{"name":"5 kHz 纯音","branch":"直接抽取","mode":2,"bits":"11111111111111111111111111111111111111111111111111","count":50,"peak":-6.0204},{"name":"5 kHz 纯音","branch":"直接抽取","mode":3,"bits":"01111111111111111111111111111111111111111111111111","count":49,"peak":-6.0204},{"name":"5 kHz 纯音","branch":"低通后抽取","mode":0,"bits":"11111110000000000000000000000000000000000000000000","count":7,"peak":-63.3373},{"name":"5 kHz 纯音","branch":"低通后抽取","mode":1,"bits":"11111110000000000000000000000000000000000000000000","count":7,"peak":-63.3373},{"name":"5 kHz 纯音","branch":"低通后抽取","mode":2,"bits":"11111000000000000000000000000000000000000000000000","count":5,"peak":-63.3373},{"name":"5 kHz 纯音","branch":"低通后抽取","mode":3,"bits":"11110000000000000000000000000000000000000000000000","count":4,"peak":-63.3373},{"name":"5 kHz 纯音（首尾各 10 ms 渐变）","branch":"直接抽取","mode":0,"bits":"11111111111111111111111111111111111111111111111111","count":50,"peak":-6.0204},{"name":"5 kHz 纯音（首尾各 10 ms 渐变）","branch":"直接抽取","mode":1,"bits":"11111111111111111111111111111111111111111111111111","count":50,"peak":-6.0204},{"name":"5 kHz 纯音（首尾各 10 ms 渐变）","branch":"直接抽取","mode":2,"bits":"11111111111111111111111111111111111111111111111111","count":50,"peak":-6.0204},{"name":"5 kHz 纯音（首尾各 10 ms 渐变）","branch":"直接抽取","mode":3,"bits":"01111111111111111111111111111111111111111111111111","count":49,"peak":-6.0204},{"name":"5 kHz 纯音（首尾各 10 ms 渐变）","branch":"低通后抽取","mode":0,"bits":"11111110000000000000000000000000000000000000000000","count":7,"peak":-63.3373},{"name":"5 kHz 纯音（首尾各 10 ms 渐变）","branch":"低通后抽取","mode":1,"bits":"11111110000000000000000000000000000000000000000000","count":7,"peak":-63.3373},{"name":"5 kHz 纯音（首尾各 10 ms 渐变）","branch":"低通后抽取","mode":2,"bits":"11111000000000000000000000000000000000000000000000","count":5,"peak":-63.3373},{"name":"5 kHz 纯音（首尾各 10 ms 渐变）","branch":"低通后抽取","mode":3,"bits":"11110000000000000000000000000000000000000000000000","count":4,"peak":-63.3373},{"name":"合成元音","branch":"直接抽取","mode":0,"bits":"11111111111111111111111111111111111111111111111111","count":50,"peak":-69.7809},{"name":"合成元音","branch":"直接抽取","mode":1,"bits":"11111111111111111111111111111111111111111111111111","count":50,"peak":-69.7809},{"name":"合成元音","branch":"直接抽取","mode":2,"bits":"11111111111111111111111111111111111111111111111111","count":50,"peak":-69.7809},{"name":"合成元音","branch":"直接抽取","mode":3,"bits":"11111111111111111111111111111111111111111111111111","count":50,"peak":-69.7809},{"name":"合成元音","branch":"低通后抽取","mode":0,"bits":"11111111111111111111111111111111111111111111111111","count":50,"peak":-69.7849},{"name":"合成元音","branch":"低通后抽取","mode":1,"bits":"11111111111111111111111111111111111111111111111111","count":50,"peak":-69.7849},{"name":"合成元音","branch":"低通后抽取","mode":2,"bits":"11111111111111111111111111111111111111111111111111","count":50,"peak":-69.7849},{"name":"合成元音","branch":"低通后抽取","mode":3,"bits":"11111111111111111111111111111111111111111111111111","count":50,"peak":-69.7849},{"name":"静音","branch":"直接抽取","mode":0,"bits":"00000000000000000000000000000000000000000000000000","count":0,"peak":null},{"name":"静音","branch":"直接抽取","mode":1,"bits":"00000000000000000000000000000000000000000000000000","count":0,"peak":null},{"name":"静音","branch":"直接抽取","mode":2,"bits":"00000000000000000000000000000000000000000000000000","count":0,"peak":null},{"name":"静音","branch":"直接抽取","mode":3,"bits":"00000000000000000000000000000000000000000000000000","count":0,"peak":null},{"name":"静音","branch":"低通后抽取","mode":0,"bits":"00000000000000000000000000000000000000000000000000","count":0,"peak":null},{"name":"静音","branch":"低通后抽取","mode":1,"bits":"00000000000000000000000000000000000000000000000000","count":0,"peak":null},{"name":"静音","branch":"低通后抽取","mode":2,"bits":"00000000000000000000000000000000000000000000000000","count":0,"peak":null},{"name":"静音","branch":"低通后抽取","mode":3,"bits":"00000000000000000000000000000000000000000000000000","count":0,"peak":null}];
+function mountStudy(root){
+  const data=VAD_RESULTS;
+  const papers={
+    audio:['语音检测','纯音会被误判为人声吗？','把同一段信号从 48 kHz 降到 8 kHz，比较 WebRTC 把多少帧判成了语音。',
+      'Yashasvi B.N 等，PrivAI-Adaptive Privacy Filter for Video Calling，IEEE IC3ET，2026。','https://ieeexplore.ieee.org/document/11467527',
+      'PrivAI 用重采样和 WebRTC 语音活动检测辅助通话静音。这里单独测试音频前端。输入和参数由本实验设定，未引入视频或真实通话。',
+      '每种输入长 1 秒。第一路每 6 点保留 1 点，第二路用 SciPy 1.15.3 的 resample_poly 先低通再抽取（Kaiser 窗，β = 5）。两路共用同一量程，转为 8 kHz 单声道 16 位 PCM。',
+      '用 webrtcvad-wheels 2.0.14 逐帧检测。每帧 20 毫秒，含 160 点。不同条件下分别重置检测器，同一秒内连续送入 50 帧。模式 0 至 3 的判定逐渐趋严。帧间有相关性，不能把 50 帧当作 50 场独立通话。',
+      '3 kHz 峰值用去掉首尾各一帧后的单边频谱计算，单位 dBFS。语音判定保留所有帧。网页回放的是 Python 实验生成的 1,600 条逐帧记录，切换选项可重新统计。'],
+    photo:['摩尔纹校正','假条纹可以事后去掉吗？','把 512 列灰度条纹缩到 128 列。调整原图的细纹周期数，观察校正后还剩多少宽纹。',
+      'Kim 等，Moiré Reduction Using Inflection Point and Color Variation in Digital Camera of No Optical Low Pass Filter，IEICE，2015，第 2.2 节。','https://www.jstage.jst.go.jp/article/transinf/E98.D/12/E98.D_2015EDP7201/_article',
+      '参照论文式（7）至（10），只在已知条纹区做亮度校正。各行灰度相同，不涉及相机标定、自动选区或伪色校正。与拍照实验的缩图前平均不同，这里处理的是已经出现混叠的图像。',
+      '设 u = 2πx/512，原图灰度为 128 + 60cos(32u) + 36cos(fu)。每 4 列取 1 列。参考图仅保留前两项。用 128 列的浮点灰度算均方根误差，数值越小，越接近参考图。',
+      '取非零频率的幅度 M = 2|DFT|/128。主峰之前，寻找二阶差分小于 −10 且两侧差分为正的最强次峰。用以该峰为中心的 3 × 3 复谱均值替换它和对称峰，再逆变换。因各行相同，纵向相邻两行频谱均为零，均值等于横向三项之和除以 9。',
+      '本页在浏览器中重新计算。误差只衡量本组合成条纹与已知参考图的差异。对真实纹理，贸然消去次峰可能同时损失有用细节。'],
+    motion:['笔迹重绘','采多少点才能保留转弯？','用同一段合成笔迹比较四档采样率。观察回环处的偏差，再试试更换插值方法。',
+      'Guest、Miguel Hurtado 和 Henniger，Assessment of methods for image recreation from signature time-series data，IET Biometrics，2014，表 3。','https://ietresearch.onlinelibrary.wiley.com/doi/10.1049/iet-bmt.2013.0022',
+      '原论文比较了 900 对电子笔迹和纸面签名。表 3 中，单像素笔宽在 25、50、75、100 Hz 下的平均最近距离分别为 7.612、5.542、5.041、4.406 像素。下方计算方法用于本页自设曲线，两组绝对数值不可直接比较。',
+      '令 u = 2πt，t 在 0 到 1 秒之间。x = 40 + 540t + 17sin(6u + 0.3) + 11cos(13u)，y = 120 + 50sin(6u) + 17sin(13u + 0.4) + 7sin(18u)。画布为 640 × 240 像素。',
+      '从 100 Hz 的 101 个位置出发，隔点取 50 Hz，每四点取一得到 25 Hz。75 Hz 用分段三次 Hermite 插值（PCHIP）从 100 Hz 转换。再分别对两个坐标做 PCHIP 或线性插值。端点都计入。',
+      '参考曲线与重绘曲线在 15,001 个时刻取整、去重。对每个重绘像素找最近的参考像素，距离取平均，重合率为距离为零的比例。两条曲线共用坐标，无需配准。没有模拟纸面扫描、笔压或身份验证。']
+  };
+  const keys=Object.keys(papers);
+  const $=s=>root.querySelector(s);
+  let current=null,rows=[],cache={};
+  const names=[...new Set(data.map(r=>r.name))];
+  const select=(id,title,items,selected=0)=>'<label>'+title+'<select id="'+id+'">'+items.map((v,i)=>'<option value="'+v[0]+'" '+(i===selected?'selected':'')+'>'+v[1]+'</option>').join('')+'</select></label>';
+  const group=(name,links)=>'<div class="switch" role="group" aria-label="'+name+'">'+links+'</div>';
+  root.innerHTML=group('仿真项目',keys.map(k=>'<button data-paper="'+k+'">'+papers[k][0]+'</button>').join(''))+
+    '<div id="paperBody"></div>';
+  const input={
+    audio:select('sig','合成输入',names.map((x,i)=>[i,i===1?'5 kHz 渐入渐出':x]))+select('vad','检测模式',[0,1,2,3].map(x=>[x,'模式 '+x]),2),
+    photo:select('sf','每幅原图的细纹周期数',LabModel.freq.map(x=>[x,x+' 个周期'])),
+    motion:select('sr','采样率',LabModel.rates.map(x=>[x,x+' Hz']))+select('interp','重绘方式',[[0,'分段三次（PCHIP）'],[1,'线性插值']])
+  };
+  function open(k){
+    if(!keys.includes(k))k='audio';
+    if(k===current)return;
+    current=k;
+    root.querySelectorAll('[data-paper]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.paper===k)));
+    const p=papers[k];
+    $('#paperBody').innerHTML='<div class="intro"><h2>'+p[1]+'</h2><p class="lead">'+p[2]+'</p></div>'+
+      '<div class="parameters">'+input[k]+'</div><div id="exhibit"></div><div id="report" role="status"></div>'+
+      '<div class="footstudy"><button id="study-csv">导出本组数据</button><a class="jump" href="#'+k+'">回到'+({audio:'声音',photo:'图像',motion:'手势'})[k]+'采样 ›</a></div>'+
+      '<details class="how"><summary>仿真方法与适用范围</summary>'+p.slice(5).map(s=>'<p>'+s+'</p>').join('')+'</details>'+
+      '<p class="source-note">论文 ['+(9+keys.indexOf(k))+']　<a rel="noopener noreferrer" href="'+p[4]+'" target="_blank">'+p[3]+' ↗</a></p>';
+    $('#study-csv').onclick=()=>{
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
+      a.download='抽样实验室_'+p[0]+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),12000);
+    };
+    for(const el of root.querySelectorAll('select'))el.onchange=update;
+    update();
+  }
+  function update(){
+    const area=$('#exhibit'),report=$('#report'),val=id=>Number($(id).value);
+    if(current==='audio'){
+      const pick=val('#sig'),mode=val('#vad');
+      const list=data.filter(r=>r.name===names[pick]&&r.mode===mode);
+      const hits=list.map(r=>r.bits.split('1').length-1);
+      area.innerHTML=list.map((r,i)=>'<figure><figcaption><b>'+r.branch+'</b><span>'+hits[i]+' / 50 帧</span></figcaption><div class="bars b'+i+'" aria-hidden="true">'+Array.from(r.bits,c=>'<i class="v'+c+'"></i>').join('')+'</div></figure>').join('')+
+      '<div class="scale"><span>0 秒</span><span>0.5 秒</span><span>1 秒</span></div><p class="under">每格 20 毫秒，彩色表示判为语音，灰色表示未触发。数据来自 WebRTC VAD 逐帧检测。</p>';
+      let t='直接抽取触发 '+hits[0]+' 帧，低通后触发 '+hits[1]+' 帧。';
+      if(pick<2)t+='纯音中没有人声。直接抽取让 5 kHz 折叠到 3 kHz。低通后，稳态 3 kHz 分量下降了 '+(list[0].peak-list[1].peak).toFixed(2)+' dB，仍有短暂误触发。';
+      else t+=pick===2?'两路都保住了这段合成元音的语音特征。检测器只判断有没有语音，无法评价发音是否清晰。':'静音用来检查检测器的基线。这一秒内没有信号，两路也都没有触发。';
+      report.textContent=t;
+      rows=[['输入','模式','帧序号','起始毫秒','结束毫秒不含','直接抽取触发','低通后触发'],...Array.from({length:50},(_,i)=>[names[pick],mode,i+1,i*20,i*20+20,list[0].bits[i],list[1].bits[i]])];
+    }else if(current==='photo'){
+      const f=val('#sf'),r=LabModel.stripe(f);
+      const layers=[r.ref,r.raw,r.post];
+      area.innerHTML='<div class="stripe-set">'+['理想参考','直接抽取','频域校正后'].map((v,i)=>'<figure><figcaption><b>'+v+'</b><span>'+(i===0?'32 个周期':'误差 '+(i===1?r.before:r.after).toFixed(2))+'</span></figcaption><canvas aria-label="'+v+'灰度条纹" width="128" height="1"></canvas></figure>').join('')+'</div><p class="under">各图显示相同的 128 列。误差是相对参考图的灰度均方根误差，越小越接近参考图。</p>';
+      area.querySelectorAll('canvas').forEach((c,i)=>{const g=c.getContext('2d');layers[i].forEach((x,j)=>{const v=Math.round(x);g.fillStyle='rgb('+v+','+v+','+v+')';g.fillRect(j,0,1,1)})});
+      report.textContent='灰度误差从 '+r.before.toFixed(2)+' 变为 '+r.after.toFixed(2)+'。'+(r.peak?
+        (f===120?'120 个周期被采成 8 个周期。压低第 8 个频点后，宽纹减弱，':'能量分散到相邻频点。只处理第 8 个频点仍有残留，')+'误差降低 '+r.drop.toFixed(1)+'%。':
+        (f===96?'96 个周期恰好折叠到原有的 32 个周期。两种成分挤在同一个频点，校正方法无法单独分出假条纹。':'多出半个周期，能量分散到了相邻频点。次峰没有满足检测条件，算法保留了直接抽取的结果。'));
+      rows=[['原图细纹周期数','列号从0开始','理想灰度','直接抽取','频域校正'],...r.ref.map((x,i)=>[f,i,x,r.raw[i],r.post[i]])];
+    }else{
+      const rate=val('#sr'),linear=val('#interp'),r=cache[rate+':'+linear]??=LabModel.pen(rate,!!linear);
+      area.innerHTML='<div class="ink"><canvas width="1600" height="600" aria-label="参考笔迹、重绘轨迹与采样位置叠加"></canvas><div class="readings"><span>平均最近距离</span><b>'+r.mean.toFixed(3)+' 像素</b><span>像素重合率</span><b>'+r.overlap.toFixed(2)+'%</b><span>记录位置数（含首尾）</span><b>'+r.nodes.length+' 个</b></div></div><div class="under"><span class="bluekey">蓝线为参考笔迹</span>　<span class="orangekey">橙线为重绘笔迹</span>　黑点为样本</div>';
+      const g=$('.ink canvas').getContext('2d');g.scale(2.5,2.5);
+      for(const [pts,col,w] of [[r.ref,'#0071e3',3.5],[r.path,'#dc5817',1.9]]){
+        g.strokeStyle=col;g.lineWidth=w;g.lineJoin='round';g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();
+      }
+      for(const [x,y] of r.nodes){g.beginPath();g.arc(x,y,2.45,0,2*Math.PI);g.fillStyle='#1d1d1f';g.fill()}
+      report.textContent=rate+' Hz 下，重绘像素到参考笔迹的平均最近距离为 '+r.mean.toFixed(3)+' 像素。'+({25:'这段笔迹包含 13 Hz 和 18 Hz 的变化，超过 12.5 Hz 的上限。插值很难补回遗漏的转弯。',50:'采样率的一半为 25 Hz，已经覆盖这条曲线的最高频率 18 Hz。有限点上的插值仍有误差。',75:'这组位置由 100 Hz 的记录插值得到，不能把新插出的点算作额外测量。',100:'这条合成曲线的转弯大多得以保留。实际书写有快有慢，不能据此给所有设备规定统一采样率。'})[rate];
+      rows=[['采样率Hz','插值','平均最近距离px','重合率百分比','同时刻二维RMSE像素'],...LabModel.rates.map(v=>{const a=cache[v+':'+linear]??=LabModel.pen(v,!!linear);return [v,a.method,a.mean,a.overlap,a.rmse]})];
+    }
+  }
+  root.querySelectorAll('[data-paper]').forEach(el=>el.onclick=()=>{
+    history.replaceState(null,'','#study-'+el.dataset.paper);open(el.dataset.paper)
+  });
+  function route(){open(location.hash.split('-')[1]||current||'audio')}
+  route();
+  const cleanup=()=>{cache={}};cleanup.pause=()=>{};cleanup.route=route;
+  return cleanup;
+}
+
+const entries = {study:mountStudy,audio:window.mountAudio,photo:window.mountPhoto,motion:window.mountMotion,theory:window.experiments.sampling};
 const active = new Map();
 const tabs = [...document.querySelectorAll('#nav button[role=tab]')];
 let key = '';
@@ -1921,7 +2152,7 @@ function pause(){
   else if (cleanup) {cleanup(); active.delete(key); $('#'+key).replaceChildren();}
 }
 function show(which,focus=false){
-  if(!Object.hasOwn(entries,which))which='audio';
+  if(which.startsWith('study-'))which='study';if(!Object.hasOwn(entries,which))which='audio';
   if(key!==which){
     pause();
     key=which;
@@ -1934,17 +2165,18 @@ function show(which,focus=false){
     if(!active.has(key)){active.set(key,entries[key]($('#'+key)));const art=$('#'+key+' .art');if(art)watchArt(art)}
     window.dispatchEvent(new Event('resize'));
   }
-  if(focus)$('#tab-'+key).focus();
+  if(key==='study')active.get('study')?.route();if(focus)$('#tab-'+key).focus();
 }
 tabs.forEach((tab,j)=>{
   const open=()=>{
     const id=tab.getAttribute('aria-controls');
+    if(id==='study'&&active.has('study')){const target=$('#study [aria-pressed=true]')?.dataset.paper||'audio';history.replaceState(null,'','#study-'+target);show(id,true);window.scrollTo(0,0);return}
     if(location.hash!=='#'+id)try{history.replaceState(null,'','#'+id)}catch{}
     show(id,true);window.scrollTo(0,0)
   };
   tab.addEventListener('click',open);
   tab.addEventListener('keydown',e=>{
-     const i={ArrowRight:(j+1)%4,ArrowLeft:(j+3)%4,Home:0,End:3}[e.key];
+     const i={ArrowRight:(j+1)%tabs.length,ArrowLeft:(j+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[e.key];
      if(Number.isInteger(i)){e.preventDefault();tabs[i].click()}
   });
 });
@@ -1980,7 +2212,7 @@ document.addEventListener('fullscreenchange',()=>{const a=$('#fullscreen');a.tit
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('pagehide',discard);
 window.addEventListener('pageshow',()=>{if(!key)show(location.hash.slice(1))});
-window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+window.addEventListener('hashchange',()=>{show(location.hash.slice(1));window.scrollTo(0,0)});
 show(location.hash.slice(1));
 })();
 
